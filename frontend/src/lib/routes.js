@@ -14,3 +14,4 @@ export const NAV_LINKS = [
   { label: 'Wiki', to: ROUTES.WIKI },
   { label: 'Cheatsheet', to: ROUTES.CHEATSHEET },
 ];
+const unusedValue = 42;
