@@ -1,5 +1,7 @@
 # TARTARUS
 
+[![CI](https://github.com/opencodeiiita/Tartarus/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/opencodeiiita/Tartarus/actions/workflows/ci.yml)
+
 TARTARUS is an open-source image steganalysis project for learning how to find hidden messages, embedded files, and metadata in capture-the-flag (CTF) images. It is being built for OpenCode ’26, GeekHaven IIIT Allahabad’s month-long open-source event. [OpenCode ’26](https://events.geekhaven.in/) · [OpenCode on GitHub](https://github.com/opencodeiiita)
 
 > **New here?** Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [AI Policy](AI_POLICY.md) before you claim an issue.

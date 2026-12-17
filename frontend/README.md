@@ -12,8 +12,11 @@ React 19 + Vite + Tailwind CSS v4 + React Router v7 application scaffold for **T
 cd frontend
 npm ci
 npm run dev
+npm run lint
 npm run build
 ```
+
+CI runs `npm run lint` and `npm run build` on every pull request.
 
 ## Directory Structure
 

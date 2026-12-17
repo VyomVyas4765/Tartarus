@@ -35,6 +35,15 @@ To check if the backend is running, visit:
 - http://localhost:8000/api/health — returns the status, version and current UTC time.
 - http://localhost:8000/docs — interactive API documentation.
 
+## Running checks
+
+CI runs these on every pull request. From the `backend/` directory, run:
+
+```sh
+uv run ruff check .
+uv run pytest
+```
+
 ## Adding dependencies
 
 Use `uv add <package>` when adding a new dependency so that
