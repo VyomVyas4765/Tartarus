@@ -13,6 +13,7 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></symbol>
   <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
@@ -54,10 +55,21 @@
     <div class="nav-right">
       <button class="cmd-btn" type="button"><svg class="icon sm"><use href="#i-search"/></svg><span class="cmd-label">Search tools and wiki</span><kbd>Ctrl K</kbd></button>
       <button class="icon-btn" type="button" id="theme" aria-label="Switch to day mode"><svg class="icon"><use href="#i-sun"/></svg></button>
-      <button class="icon-btn nav-menu" type="button" aria-label="Open menu"><svg class="icon"><use href="#i-menu"/></svg></button>
+      <button class="icon-btn nav-menu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu"><svg class="icon"><use href="#i-menu"/></svg></button>
     </div>
   </div>
 </header>
+<div class="mmenu" id="mobile-menu" hidden>
+  <nav aria-label="Primary">
+    <a class="mm-link" href="?screen=upload" data-nav="upload analysis results"><svg class="icon"><use href="#i-upload"/></svg>Analyze<span>Upload an image</span></a>
+    <a class="mm-link" href="?screen=history" data-nav="history"><svg class="icon"><use href="#i-clock"/></svg>History<span>Last 24 hours</span></a>
+    <a class="mm-link" href="?screen=wiki" data-nav="wiki"><svg class="icon"><use href="#i-book"/></svg>Wiki<span>How each trick works</span></a>
+    <a class="mm-link" href="?screen=cheatsheet" data-nav="cheatsheet"><svg class="icon"><use href="#i-terminal"/></svg>Cheatsheet<span>Commands to run</span></a>
+  </nav>
+  <div class="mm-sep"></div>
+  <div class="mm-row"><span>Appearance</span><button class="btn btn-outline sm" type="button" id="mm-theme"><svg class="icon sm"><use href="#i-sun"/></svg><span>Day mode</span></button></div>
+  <p class="mm-note">Uploads and results are deleted after 24 hours.</p>
+</div>
 
 <main>
 <!-- ============================ 1. Upload ============================ -->
@@ -77,7 +89,7 @@
         <div class="form-row">
           <div class="field">
             <label for="pw">Passphrase <span class="muted">(optional, for steghide)</span></label>
-            <div class="input"><svg class="icon sm"><use href="#i-key"/></svg><input id="pw" type="password" placeholder="Leave empty if the image has none" autocomplete="off"><button class="icon-btn" type="button" aria-label="Show passphrase"><svg class="icon sm"><use href="#i-eye"/></svg></button></div>
+            <div class="input"><svg class="icon sm"><use href="#i-key"/></svg><input id="pw" type="password" placeholder="Leave empty if the image has none" autocomplete="off"><button class="icon-btn" type="button" id="pw-toggle" aria-label="Show passphrase" aria-pressed="false" aria-controls="pw"><svg class="icon sm"><use href="#i-eye"/></svg></button></div>
           </div>
           <button class="btn btn-primary" type="submit" disabled>Analyze <kbd class="kbd-hint">Enter</kbd></button>
         </div>

@@ -34,6 +34,8 @@ function setTheme(t) {
   const btn = $('#theme');
   btn.setAttribute('aria-label', t === 'night' ? 'Switch to day mode' : 'Switch to night mode');
   btn.querySelector('use').setAttribute('href', t === 'night' ? '#i-sun' : '#i-moon');
+  const mm = $('#mm-theme');
+  if (mm) { mm.querySelector('use').setAttribute('href', t === 'night' ? '#i-sun' : '#i-moon'); mm.querySelector('span').textContent = t === 'night' ? 'Day mode' : 'Night mode'; }
   try { localStorage.setItem('tartarus-theme', t); } catch {}
 }
 setTheme(theme);
@@ -44,6 +46,32 @@ $('#theme').addEventListener('click', () => setTheme(theme === 'night' ? 'day' :
 const screen = q.get('screen') || 'upload';
 $$('[data-screen]').forEach(s => s.classList.toggle('on', s.dataset.screen === screen));
 $$('[data-nav]').forEach(a => { if (a.dataset.nav.split(' ').includes(screen)) a.setAttribute('aria-current', 'page'); });
+
+/* ---------- phone menu: the hamburger opens a sheet with the nav, the theme switch and the 24-hour note ---------- */
+const menuBtn = $('.nav-menu'), menu = $('#mobile-menu');
+function setMenu(open) {
+  menu.hidden = !open;
+  menuBtn.setAttribute('aria-expanded', String(open));
+  menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  menuBtn.querySelector('use').setAttribute('href', open ? '#i-x' : '#i-menu');
+  document.body.classList.toggle('menu-open', open);
+}
+menuBtn.addEventListener('click', () => setMenu(menu.hidden));
+addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { setMenu(false); menuBtn.focus(); } });
+matchMedia('(min-width: 861px)').addEventListener('change', e => { if (e.matches) setMenu(false); });
+$('#mm-theme').addEventListener('click', () => setTheme(theme === 'night' ? 'day' : 'night'));
+if (q.get('menu') === 'open') setMenu(true);   // ?menu=open shows the expanded state for review and export
+
+/* ---------- passphrase: show / hide ---------- */
+const pw = $('#pw'), pwBtn = $('#pw-toggle');
+if (pw && pwBtn) pwBtn.addEventListener('click', () => {
+  const show = pw.type === 'password';
+  pw.type = show ? 'text' : 'password';
+  pwBtn.setAttribute('aria-pressed', String(show));
+  pwBtn.setAttribute('aria-label', show ? 'Hide passphrase' : 'Show passphrase');
+  pwBtn.querySelector('use').setAttribute('href', show ? '#i-eye-off' : '#i-eye');
+  pw.focus();
+});
 const titles = { upload: 'Analyze an image', analysis: 'Analyzing', results: 'challenge.png', history: 'History', wiki: 'Bit plane steganography', cheatsheet: 'Cheatsheet', notfound: 'Not found', limited: 'Slow down' };
 document.title = `${titles[screen] || 'Tartarus'} | Tartarus`;
 

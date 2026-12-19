@@ -113,6 +113,24 @@ code, kbd, .mono { font-family: var(--font-mono); font-feature-settings: "zero";
 .icon-btn { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 9px; border: 0; background: transparent; color: var(--ink-muted); cursor: pointer; }
 .icon-btn:hover { background: var(--paper-high); color: var(--ink); }
 .nav-menu { display: none; }
+
+/* phone menu sheet */
+.mmenu { position: fixed; top: 56px; bottom: 0; left: 0; width: 100vw; z-index: 19; padding: var(--s-4) 16px var(--s-6); display: grid; align-content: start; gap: 4px;
+  background: var(--paper); border-top: 1px solid var(--line); overflow-y: auto; animation: mm-in 220ms var(--ease-out); }
+.mmenu nav { display: grid; gap: 4px; }
+.mm-link { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: var(--r-2); color: var(--ink); text-decoration: none; font-size: 17px; font-weight: 600; }
+.mm-link .icon { color: var(--ink-muted); }
+.mm-link span { margin-left: auto; font-size: 13.5px; font-weight: 450; color: var(--ink-muted); }
+.mm-link:hover { background: var(--paper-high); color: var(--ink); }
+.mm-link[aria-current="page"] { background: var(--paper-raised); box-shadow: var(--edge); }
+.mm-link[aria-current="page"] .icon { color: var(--crimson); }
+.mm-sep { height: 1px; background: var(--line); margin: var(--s-3) 4px; }
+.mm-row { display: flex; align-items: center; justify-content: space-between; padding: 6px 14px; font-size: 15px; color: var(--ink-muted); }
+.mm-note { margin: var(--s-4) 14px 0; font-size: 13.5px; color: var(--ink-muted); }
+body.menu-open { overflow: hidden; }
+@keyframes mm-in { from { opacity: 0; transform: translateY(-6px); } }
+@media (min-width: 861px) { .mmenu { display: none !important; } }
+.export .mmenu { animation: none; }
 @media (max-width: 860px) {
   .nav .wrap { gap: var(--s-3); height: 56px; }
   .nav-links, .cmd-btn .cmd-label { display: none; }
