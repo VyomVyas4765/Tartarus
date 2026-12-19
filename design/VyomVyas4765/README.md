@@ -36,7 +36,7 @@ The upload screen's hero is the red channel of a real sample image, split into i
 - a flag written as text in red bit plane 0
 - a ZIP glued on after the image's `IEND`
 
-Every number the screens show was read from that file: the hex rows, the offsets `0x6F803` and `0x6F80F`, the SHA-256, all 32 bit-plane images in `assets/planes/`, and the 139 trailing bytes. Tool output follows what `file`, `exiftool`, `pngcheck`, `binwalk` and `strings` print for it.
+Every number the screens show was read from that file: the hex rows, the offsets `0x6F803` and `0x6F80F`, the SHA-256, all 32 bit-plane tiles packed in `assets/planes.png` (sliced at runtime), and the 139 trailing bytes. Tool output follows what `file`, `exiftool`, `pngcheck`, `binwalk` and `strings` print for it.
 
 ## Open it
 
@@ -58,15 +58,15 @@ Then open http://localhost:8000. Each screen has its own address, and `&theme=da
 | Results: hex view | `index.html?screen=results&tab=hex` | `05-results-hex-*` |
 | Results: downloads | `index.html?screen=results&tab=downloads` | `06-results-downloads-*` |
 | History | `index.html?screen=history` | `07-history-*` |
-| History, empty | `index.html?screen=history&state=empty` | `08-history-empty-*` |
+| History, empty | `index.html?screen=history&state=empty` | — (in prototype) |
 | Wiki article | `index.html?screen=wiki` | `09-wiki-article-*` |
 | Cheatsheet | `index.html?screen=cheatsheet` | `10-cheatsheet-*` |
 | 404 | `index.html?screen=notfound` | `11-not-found-404-*` |
-| Server error | `index.html?screen=notfound&state=error` | `12-error-500-*` |
+| Server error | `index.html?screen=notfound&state=error` | — (in prototype) |
 | Rate limited | `index.html?screen=limited` | `13-rate-limited-429-*` |
 | Components | `components.html` | `14-components-*` |
 
-`exports/` has every screen as `<name>-<desktop|mobile>-<night|day>.png`, 56 files. Desktop is 1440 wide, phone is 390 wide at 2x. Each frame is cut to its content's height.
+`exports/` has 16 curated screenshots (`<name>-<desktop|mobile>-<night|day>.png`): all primary screens, tabs, and components in night desktop, plus day desktop and mobile night views for key screens (`01-upload` and `03-results-findings`). Desktop is 1440 wide, phone is 390 wide at 2x. Each frame is cut to its content's height.
 
 ## States covered
 

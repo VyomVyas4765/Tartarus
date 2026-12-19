@@ -234,7 +234,7 @@
 /* =========================== 404 / error / 429 =========================== */
 .lost { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-8); align-items: center; padding-top: var(--s-9); min-height: 560px; }
 .big-code { font: 800 clamp(140px, 18vw, 260px)/0.85 var(--font-sans); letter-spacing: -0.06em; color: var(--crimson);
-  -webkit-mask: url(assets/planes/r2.png) center / 220px; mask: url(assets/planes/r2.png) center / 220px; mask-mode: luminance; filter: drop-shadow(0 0 30px rgb(var(--glow) / .35)); }
+  -webkit-mask: var(--plane-r2, none) center / 220px; mask: var(--plane-r2, none) center / 220px; mask-mode: luminance; filter: drop-shadow(0 0 30px rgb(var(--glow) / .35)); }
 .day .big-code { filter: none; }
 .lost h1 { font-size: 48px; letter-spacing: -0.035em; font-weight: 700; }
 .lost p { margin-top: var(--s-4); font-size: 17px; color: var(--ink-muted); max-width: 30em; }
