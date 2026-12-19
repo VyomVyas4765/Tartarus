@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en" class="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Components | Tartarus</title>
+<link rel="stylesheet" href="tartarus.css">
+<style>
+.cp { padding: var(--s-8) 0 var(--s-9); }
+.cp-head { display: grid; gap: 10px; margin-bottom: var(--s-8); }
+.cp-head h1 { font-size: 48px; letter-spacing: -0.035em; font-weight: 700; }
+.cp-head p { color: var(--ink-muted); font-size: 17px; max-width: 46em; }
+.cp section { margin-top: var(--s-8); }
+.cp h2 { font-size: 24px; margin-bottom: 6px; }
+.cp h2 + p { color: var(--ink-muted); font-size: 14.5px; margin-bottom: var(--s-5); max-width: 52em; }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); align-items: start; }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4); align-items: start; }
+.label { font: 500 12.5px var(--font-mono); color: var(--ink-muted); margin-bottom: 8px; }
+.cell { display: grid; gap: 4px; }
+.modes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-4); }
+.mode { padding: var(--s-5); border-radius: var(--r-3); background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+.mode > b { display: block; font-size: 18px; margin-bottom: var(--s-4); }
+.sw { display: grid; grid-template-columns: 44px 1fr auto; gap: 12px; align-items: center; padding: 8px 0; }
+.sw i { width: 44px; height: 44px; border-radius: 10px; box-shadow: inset 0 0 0 1px rgb(128 128 128 / .25); }
+.sw b { font-size: 14px; font-weight: 600; display: block; }
+.sw span { font: 500 12.5px var(--font-mono); color: var(--ink-muted); }
+.sw em { font: 600 12.5px var(--font-mono); font-style: normal; color: var(--ink-muted); text-align: right; }
+.type-row { display: grid; grid-template-columns: 170px 1fr; gap: var(--s-5); align-items: baseline; padding: 10px 0; }
+.type-row .label { margin: 0; }
+.btn.is-hover.btn-primary { background: var(--maroon); }
+.btn.is-hover.btn-outline { box-shadow: inset 0 0 0 1.5px var(--ink-muted); }
+.btn.is-hover.btn-ghost { background: var(--paper-high); color: var(--ink); }
+.btn.is-focus { outline: 2px solid var(--crimson); outline-offset: 3px; }
+.btn .spin { border-top-color: currentColor; }
+.drop { position: relative; display: flex; align-items: center; gap: var(--s-4); padding: 20px; border-radius: var(--r-3); background: var(--paper-raised); box-shadow: var(--edge); }
+.drop::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: .6;
+  background: linear-gradient(90deg, var(--crimson) 50%, transparent 0) 0 0 / 14px 1.5px repeat-x, linear-gradient(90deg, var(--crimson) 50%, transparent 0) 0 100% / 14px 1.5px repeat-x,
+              linear-gradient(0deg, var(--crimson) 50%, transparent 0) 0 0 / 1.5px 14px repeat-y, linear-gradient(0deg, var(--crimson) 50%, transparent 0) 100% 0 / 1.5px 14px repeat-y; }
+.drop.over { background: var(--blossom); }
+.drop.over::after { background: none; box-shadow: inset 0 0 0 2px var(--crimson); opacity: 1; }
+.drop.bad::after { background: none; box-shadow: inset 0 0 0 1.5px var(--crimson); opacity: 1; }
+.drop-icon { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; background: var(--blossom); color: var(--crimson); flex: none; }
+.drop.over .drop-icon { background: var(--crimson); color: var(--paper); }
+.drop-text { display: grid; gap: 3px; min-width: 0; flex: 1; }
+.drop-text b { font-size: 15.5px; font-weight: 600; }
+.drop-text span { font-size: 13.5px; color: var(--ink-muted); }
+.drop-text code { font-size: 12.5px; color: var(--crimson); }
+.bar { height: 6px; border-radius: 3px; background: var(--paper-high); overflow: hidden; margin-top: 6px; }
+.bar i { display: block; height: 100%; width: 62%; background: var(--crimson); border-radius: inherit; }
+.palette { width: 100%; max-width: 680px; border-radius: var(--r-3); background: var(--paper-raised); box-shadow: var(--shadow), var(--edge); overflow: hidden; }
+.pal-in { display: flex; align-items: center; gap: 12px; padding: 16px 18px; font-size: 17px; box-shadow: inset 0 -1px 0 var(--line); }
+.pal-in .caret { width: 2px; height: 20px; background: var(--crimson); }
+.pal-list { padding: 8px; display: grid; gap: 2px; }
+.pal-list .g { padding: 8px 10px 4px; font-size: 12.5px; color: var(--ink-muted); font-weight: 550; }
+.pal-row { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 9px; font-size: 14.5px; }
+.pal-row .icon { color: var(--ink-muted); }
+.pal-row .sub { color: var(--ink-muted); font-size: 13px; }
+.pal-row kbd { margin-left: auto; }
+.pal-row.on { background: var(--paper-high); }
+.pal-row.on .icon { color: var(--crimson); }
+.pal-foot { display: flex; gap: 10px; align-items: center; padding: 10px 14px; font-size: 13px; color: var(--ink-muted); box-shadow: inset 0 1px 0 var(--line); }
+.pal-foot .sp { margin-left: auto; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 22px; font: 500 13px var(--font-mono); }
+.legend span { display: inline-flex; gap: 8px; align-items: center; }
+.retry { display: flex; gap: 8px; }
+.retry .input { flex: 1; height: 38px; }
+@media (max-width: 860px) {
+  .grid2, .grid3, .modes { grid-template-columns: 1fr; }
+  .type-row { grid-template-columns: 1fr; gap: 4px; }
+  .cp-head h1 { font-size: 36px; }
+  .drop { flex-wrap: wrap; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49M14.084 14.158a3 3 0 0 1-4.242-4.242M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143M2 2l20 20"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M12 20h.01M8.5 16.43a5 5 0 0 1 7 0M2 8.82a15 15 0 0 1 4.17-2.65M10.66 5c4.01-.36 8.14.9 11.34 3.76M16.85 11.25a10 10 0 0 1 2.22 1.68M5 13a10 10 0 0 1 5.24-2.76M2 2l20 20"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+  <symbol id="i-hist" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></symbol>
+</svg>
+
+<header class="nav"><div class="wrap"><a class="brand" href="index.html"><span class="logo-slot" aria-hidden="true">LOGO</span>Tartarus</a><nav class="nav-links"><a href="index.html">Prototype</a><a href="components.html" aria-current="page">Components</a></nav><div class="nav-right"><button class="icon-btn" id="theme" type="button" aria-label="Switch theme"><svg class="icon"><use href="#i-eye"/></svg></button></div></div></header>
+
+<main class="cp wrap">
+  <div class="cp-head">
+    <h1>Components</h1>
+    <p>Every part the screens are built from, in every state the issue asks for and a few it doesn't. Open this page with <code>?theme=day</code> for the paper mode; everything below follows the same tokens.</p>
+  </div>
+
+  <section>
+    <h2>Colour</h2>
+    <p>Token names match <code>frontend/src/styles/tokens.css</code>, so the frontend can adopt the values without renaming anything. Contrast is measured live against <code>paper</code>.</p>
+    <div class="modes">
+      <div class="mode night" data-mode><b>Night (default)</b><div data-swatches></div></div>
+      <div class="mode day" data-mode><b>Day</b><div data-swatches></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Type</h2>
+    <p>Inter for everything you read, JetBrains Mono only for real data (hex, hashes, offsets, flags, commands), Shippori Mincho only for the captured seal.</p>
+    <div>
+      <div class="type-row"><span class="label">Display 76 / 700 / -0.04em</span><span style="font: 700 64px/1 var(--font-sans); letter-spacing: -0.04em">Get the flag.</span></div>
+      <div class="type-row"><span class="label">H1 48 / 700</span><span style="font: 700 48px/1.1 var(--font-sans); letter-spacing: -0.035em">CTF image cheatsheet</span></div>
+      <div class="type-row"><span class="label">H2 24 / 650</span><h2 style="margin:0">Where a file should end</h2></div>
+      <div class="type-row"><span class="label">H3 18 / 650</span><h3>Plane R0 holds text</h3></div>
+      <div class="type-row"><span class="label">Body 16 / 1.55</span><p>Tartarus runs eight steganalysis tools on your image at once.</p></div>
+      <div class="type-row"><span class="label">Small 14</span><p style="font-size:14px" class="muted">Deleted after 24 hours.</p></div>
+      <div class="type-row"><span class="label">Data 13 mono</span><code style="font-size:13px">0006F830  67 2E 74 78 74 54 41 52  g.txtTAR</code></div>
+      <div class="type-row"><span class="label">Seal 12.5 mincho</span><span style="font: 800 15px var(--font-seal); color: var(--crimson); letter-spacing: .04em">CAPTURED</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Buttons</h2>
+    <p>One radius (10px), one height per size. Primary is crimson with paper text, which passes 4.5:1 in both modes.</p>
+    <div class="grid2">
+      <div class="cell"><div class="label">primary: rest, hover, focus, loading, disabled</div><div class="row"><button class="btn btn-primary">Analyze</button><button class="btn btn-primary is-hover">Analyze</button><button class="btn btn-primary is-focus">Analyze</button><button class="btn btn-primary"><span class="spin"></span>Uploading</button><button class="btn btn-primary" disabled>Analyze</button></div></div>
+      <div class="cell"><div class="label">secondary, outline, ghost</div><div class="row"><button class="btn btn-secondary">Report (JSON)</button><button class="btn btn-outline">Choose file</button><button class="btn btn-outline is-hover">Choose file</button><button class="btn btn-ghost">Cancel</button><button class="btn btn-ghost is-hover">Cancel</button></div></div>
+      <div class="cell"><div class="label">small, with icon and key hint</div><div class="row"><button class="btn btn-primary sm"><svg class="icon sm"><use href="#i-copy"/></svg>Copy flag</button><button class="btn btn-outline sm"><svg class="icon sm"><use href="#i-refresh"/></svg>Run again</button><button class="btn btn-primary">Analyze <kbd class="kbd-hint">Enter</kbd></button></div></div>
+      <div class="cell"><div class="label">keys</div><div class="row"><kbd>Ctrl K</kbd><kbd>/</kbd><kbd>Enter</kbd><kbd>1</kbd><kbd>←</kbd><kbd>→</kbd><kbd>Esc</kbd></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Stamps</h2>
+    <p>The brief's red seals, one per verdict. Each differs in word, icon and colour, so colour is never the only signal.</p>
+    <div class="row" style="gap:18px">
+      <span class="stamp found"><svg class="icon"><use href="#i-check"/></svg>Found</span>
+      <span class="stamp nothing"><svg class="icon"><use href="#i-check"/></svg>Nothing</span>
+      <span class="stamp timeout"><svg class="icon"><use href="#i-clock"/></svg>Timeout</span>
+      <span class="stamp error"><svg class="icon"><use href="#i-x"/></svg>Error</span>
+      <span class="stamp skipped">Skipped</span>
+      <span class="stamp running"><span class="spin"></span>Running</span>
+      <span class="stamp running">Queued</span>
+      <div class="seal">Captured<small>2 of 8 tools</small></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Tool cards</h2>
+    <p>One card per analyzer. The five states the issue lists, plus skipped for tools that do not apply to the format.</p>
+    <div class="grid3">
+      <article class="tool is-running">
+        <div class="tool-head"><div class="tool-name"><b>LSB patterns</b><code>zsteg</code></div><span class="stamp running"><span class="spin"></span>Running</span></div>
+        <div style="display:grid;gap:8px"><div class="skel" style="width:90%"></div><div class="skel" style="width:70%"></div><div class="skel" style="width:40%"></div></div>
+        <div class="tool-foot"><button class="btn btn-ghost sm">Cancel</button><span class="time">6.2 s</span></div>
+      </article>
+      <article class="tool is-found">
+        <div class="tool-head"><div class="tool-name"><b>Readable text</b><code>strings -n 6</code></div><span class="stamp found"><svg class="icon"><use href="#i-check"/></svg>Found</span></div>
+        <p><strong>A flag-shaped string</strong> near the end of the file.</p>
+        <div class="evidence"><span class="k">0x6F835</span>  <mark>TARTARUS{z1p_4ft3r_13nd}</mark></div>
+        <div class="tool-foot"><button class="btn btn-ghost sm"><svg class="icon sm"><use href="#i-copy"/></svg>Copy flag</button><span class="time">0.3 s</span></div>
+      </article>
+      <article class="tool">
+        <div class="tool-head"><div class="tool-name"><b>File type</b><code>file</code></div><span class="stamp nothing"><svg class="icon"><use href="#i-check"/></svg>Nothing</span></div>
+        <p>The bytes match the name: a real PNG, <code>89 50 4E 47</code>.</p>
+        <div class="tool-foot"><span class="time">0.1 s</span></div>
+      </article>
+      <article class="tool">
+        <div class="tool-head"><div class="tool-name"><b>Passphrase extract</b><code>steghide</code></div><span class="stamp error"><svg class="icon"><use href="#i-x"/></svg>Error</span></div>
+        <p><strong>Wrong passphrase.</strong> steghide found embedded data but could not decrypt it. Try another passphrase; the other tools keep their results.</p>
+        <div class="retry"><div class="input"><svg class="icon sm"><use href="#i-key"/></svg><input type="password" placeholder="Try another passphrase" aria-label="Passphrase"></div><button class="btn btn-primary sm">Retry</button></div>
+      </article>
+      <article class="tool">
+        <div class="tool-head"><div class="tool-name"><b>Embedded files</b><code>binwalk</code></div><span class="stamp timeout"><svg class="icon"><use href="#i-clock"/></svg>Timeout</span></div>
+        <p><strong>Stopped after 60 s.</strong> The file is large, so carving takes longer. Nothing found up to <code>0x3A0000</code>.</p>
+        <div class="tool-foot"><button class="btn btn-outline sm"><svg class="icon sm"><use href="#i-refresh"/></svg>Run again with 180 s</button><span class="time">60.0 s</span></div>
+      </article>
+      <article class="tool">
+        <div class="tool-head"><div class="tool-name"><b>Passphrase extract</b><code>steghide</code></div><span class="stamp skipped">Skipped</span></div>
+        <p>steghide reads JPEG, BMP, WAV and AU only, so it did not run on this PNG.</p>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <h2>Upload zone</h2>
+    <p>The file is checked by its bytes, not its name, before anything is queued. Each error says what was wrong and what to do next.</p>
+    <div class="grid2">
+      <div class="cell"><div class="label">idle</div><div class="drop"><span class="drop-icon"><svg class="icon"><use href="#i-upload"/></svg></span><span class="drop-text"><b>Drop an image or paste it</b><span>PNG, JPEG, BMP, GIF, WEBP or TIFF, up to 20 MB</span></span><span class="btn btn-outline sm">Choose file</span></div></div>
+      <div class="cell"><div class="label">drag over</div><div class="drop over"><span class="drop-icon"><svg class="icon"><use href="#i-upload"/></svg></span><span class="drop-text"><b>Let go to analyze</b><span>challenge.png, 446 KB</span></span></div></div>
+      <div class="cell"><div class="label">uploading</div><div class="drop"><span class="drop-icon"><span class="spin"></span></span><span class="drop-text"><b>Uploading challenge.png</b><span class="num">277 of 446 KB</span><span class="bar"><i></i></span></span><span class="btn btn-ghost sm">Cancel</span></div></div>
+      <div class="cell"><div class="label">wrong type (magic bytes)</div><div class="drop bad"><span class="drop-icon"><svg class="icon"><use href="#i-alert"/></svg></span><span class="drop-text"><b>This is a ZIP, not a PNG</b><span>Its name ends in .png but its bytes start with <code>50 4B 03 04</code>. Unzip it and upload the image inside.</span></span></div></div>
+      <div class="cell"><div class="label">too large</div><div class="drop bad"><span class="drop-icon"><svg class="icon"><use href="#i-alert"/></svg></span><span class="drop-text"><b>23.4 MB is over the 20 MB limit</b><span>Crop or re-export the image. Tartarus never resizes it for you, because that would destroy hidden bits.</span></span></div></div>
+      <div class="cell"><div class="label">corrupt image</div><div class="drop bad"><span class="drop-icon"><svg class="icon"><use href="#i-alert"/></svg></span><span class="drop-text"><b>The PNG header is broken</b><span>IHDR has a bad CRC, so image tools refuse it. Upload anyway to run file, strings and binwalk only.</span></span><span class="btn btn-outline sm">Upload anyway</span></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Inputs</h2>
+    <p>The passphrase is masked by default with a show and hide toggle, and its example is placeholder text, never a filled value.</p>
+    <div class="grid3">
+      <div class="field"><label>Passphrase, empty</label><div class="input"><svg class="icon sm"><use href="#i-key"/></svg><input type="password" placeholder="Leave empty if the image has none"><button class="icon-btn" aria-label="Show passphrase"><svg class="icon sm"><use href="#i-eye"/></svg></button></div></div>
+      <div class="field"><label>Passphrase, masked</label><div class="input"><svg class="icon sm"><use href="#i-key"/></svg><input type="password" value="sakura_ctf_2026"><button class="icon-btn" aria-label="Show passphrase"><svg class="icon sm"><use href="#i-eye"/></svg></button></div></div>
+      <div class="field"><label>Passphrase, shown</label><div class="input"><svg class="icon sm"><use href="#i-key"/></svg><input type="text" value="sakura_ctf_2026"><button class="icon-btn" aria-label="Hide passphrase"><svg class="icon sm"><use href="#i-eyeoff"/></svg></button></div></div>
+      <div class="field"><label>Search, focused</label><div class="input" style="box-shadow: inset 0 0 0 1.5px var(--crimson), 0 0 0 4px color-mix(in srgb, var(--crimson) 18%, transparent); color: var(--ink)"><svg class="icon sm"><use href="#i-search"/></svg><input value="IEND"><kbd>/</kbd></div></div>
+      <div class="field"><label>Passphrase, error</label><div class="input error"><svg class="icon sm"><use href="#i-key"/></svg><input type="password" value="wrongpass"></div><span class="error-msg"><svg class="icon sm"><use href="#i-alert"/></svg>steghide could not extract with this passphrase.</span></div>
+      <div class="field"><label class="muted">Disabled</label><div class="input" style="opacity:.55"><svg class="icon sm"><use href="#i-key"/></svg><input disabled placeholder="Only for JPEG and BMP"></div><span class="hint">steghide does not read PNG.</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Tabs and toggles</h2>
+    <p>The result views slide like paper panels: the active background moves under the labels and the panel slides in from the right.</p>
+    <div class="row" style="gap:24px">
+      <div class="tabs" role="tablist"><button class="tab" aria-selected="true">Findings <span class="count">8</span></button><button class="tab">Bit planes <span class="count">32</span></button><button class="tab">Hex</button><button class="tab">Downloads <span class="count">4</span></button><span class="tab-ind" style="width:118px;transform:translateX(0)"></span></div>
+      <div class="seg"><button aria-pressed="true">R</button><button>G</button><button>B</button><button>A</button></div>
+      <div class="seg"><button aria-pressed="true">Hex</button><button>Dec</button></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Toasts</h2>
+    <p>Bottom right on desktop, bottom centre on phones. They float, so they are the one place besides dialogs with a real shadow.</p>
+    <div class="grid2">
+      <div class="toast"><span class="t-icon"><svg class="icon sm"><use href="#i-flag"/></svg></span><span class="t-body"><b>Flag found by binwalk</b><code>TARTARUS{z1p_4ft3r_13nd}</code></span><button class="btn btn-primary sm" style="margin-left:auto">Copy</button></div>
+      <div class="toast good"><span class="t-icon"><svg class="icon sm"><use href="#i-check"/></svg></span><span class="t-body"><b>Copied to clipboard</b><span>TARTARUS{z1p_4ft3r_13nd}</span></span><button class="icon-btn" aria-label="Close"><svg class="icon sm"><use href="#i-x"/></svg></button></div>
+      <div class="toast warn"><span class="t-icon"><svg class="icon sm"><use href="#i-clock"/></svg></span><span class="t-body"><b>zsteg timed out</b><span>The other 7 tools finished normally.</span></span><button class="btn btn-outline sm" style="margin-left:auto">Run again</button></div>
+      <div class="toast"><span class="t-icon"><svg class="icon sm"><use href="#i-wifi"/></svg></span><span class="t-body"><b>You're offline</b><span>The analysis keeps running. Results appear when you reconnect.</span></span><button class="icon-btn" aria-label="Close"><svg class="icon sm"><use href="#i-x"/></svg></button></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Command bar</h2>
+    <p>Opens from anywhere with <kbd>Ctrl K</kbd>: run a tool, jump to a result, or search the wiki and cheatsheet without touching the mouse.</p>
+    <div class="palette">
+      <div class="pal-in"><svg class="icon"><use href="#i-search"/></svg><span>iend</span><span class="caret"></span><kbd style="margin-left:auto">Esc</kbd></div>
+      <div class="pal-list">
+        <div class="g">This result</div>
+        <div class="pal-row on"><svg class="icon"><use href="#i-play"/></svg>Jump to IEND in hex<span class="sub">0x6F803</span><kbd>Enter</kbd></div>
+        <div class="pal-row"><svg class="icon"><use href="#i-layers"/></svg>Show bytes after IEND<span class="sub">139 B</span></div>
+        <div class="g">Wiki and cheatsheet</div>
+        <div class="pal-row"><svg class="icon"><use href="#i-book"/></svg>Data appended after EOF<span class="sub">Wiki</span></div>
+        <div class="pal-row"><svg class="icon"><use href="#i-book"/></svg>Where a file should end<span class="sub">Cheatsheet</span></div>
+        <div class="pal-row"><svg class="icon"><use href="#i-hist"/></svg>challenge.png<span class="sub">12 min ago</span></div>
+      </div>
+      <div class="pal-foot"><span>5 results</span><span class="sp">Open</span><kbd>Enter</kbd><span>Move</span><kbd>↑</kbd><kbd>↓</kbd></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Loader and hex colours</h2>
+    <p>The ensō brush circle draws itself while tools run and doubles as the rate-limit countdown. Hex colours mark structure in gold and findings in crimson.</p>
+    <div class="row" style="gap:40px;align-items:center">
+      <div class="enso-loader" style="--size:200px"><svg viewBox="0 0 200 200" aria-hidden="true"><path class="brush" d="M 150 38 C 192 72, 190 146, 132 170 C 80 192, 22 162, 14 104 C 8 56, 52 14, 104 12 C 124 12, 138 18, 146 26"/><path class="bristle" d="M 150 45 C 186 78, 182 140, 130 162 C 82 182, 30 156, 22 104"/></svg><div class="inner"><b class="num">5/8</b><span>tools finished</span></div></div>
+      <div class="enso-loader" style="--size:96px"><svg viewBox="0 0 200 200" aria-hidden="true"><path class="brush" d="M 150 38 C 192 72, 190 146, 132 170 C 80 192, 22 162, 14 104 C 8 56, 52 14, 104 12 C 124 12, 138 18, 146 26"/></svg></div>
+      <div class="legend"><span><span class="b-sig">89 50 4E 47</span>signature</span><span><span class="b-chunk">49 45 4E 44</span>chunk type</span><span><span class="b-zip">50 4B 03 04</span>found data</span><span><span class="b-flag">54 41 52 54</span>flag</span><span><span class="b-dim">E8 FF 07 BC</span>pixel data</span></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const q = new URLSearchParams(location.search);
+const root = document.documentElement;
+if (q.get('theme') === 'day') root.className = 'day';
+document.getElementById('theme').onclick = () => root.className = root.className === 'day' ? 'night' : 'day';
+const TOK = [['paper', 'Page ground'], ['paper-raised', 'Panels, nav, cards'], ['paper-high', 'Inputs, hover, keys'], ['ink', 'Main text'], ['ink-muted', 'Secondary text'], ['line', 'Data rules only'], ['crimson', 'Accent, Found, focus'], ['maroon', 'Crimson hover'], ['blossom', 'Soft fill, flag highlight'], ['gold', 'Timeout, structure'], ['green', 'Nothing found']];
+const lum = h => { const c = [1, 3, 5].map(k => parseInt(h.slice(k, k + 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return ((x + 0.05) / (y + 0.05)).toFixed(2); };
+document.querySelectorAll('[data-mode]').forEach(m => {
+  const cs = getComputedStyle(m), v = n => cs.getPropertyValue('--' + n).trim();
+  const paper = v('paper');
+  m.querySelector('[data-swatches]').innerHTML = TOK.map(([n, use]) => {
+    const hex = v(n), text = ['ink', 'ink-muted', 'crimson', 'maroon', 'gold', 'green'].includes(n);
+    return `<div class="sw"><i style="background:${hex}"></i><div><b>${n}</b><span>${hex} · ${use}</span></div><em>${text ? ratio(hex, paper) + ':1' : n === 'paper' ? '' : 'fill'}</em></div>`;
+  }).join('');
+});
+</script>
+</body>
+</html>

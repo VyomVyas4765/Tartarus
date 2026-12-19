@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en" class="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tartarus: interface prototype</title>
+<link rel="stylesheet" href="tartarus.css">
+<link rel="stylesheet" href="screens.css">
+<script src="assets/data.js"></script>
+</head>
+<body>
+<div class="sunlight" aria-hidden="true"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></symbol>
+  <symbol id="i-filetext" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M10 9H8m8 4H8m8 4H8"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+  <symbol id="i-pkg" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12M3.29 7 12 12l8.71-5"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-7-7 7 7-7 7"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7m7 7H5"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18m-2 0v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6m3 0V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+  <symbol id="i-binary" viewBox="0 0 24 24"><rect x="14" y="14" width="4" height="6" rx="2"/><rect x="6" y="4" width="4" height="6" rx="2"/><path d="M6 20h4M14 10h4M6 14h2v6M14 4h2v6"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></symbol>
+  <symbol id="i-hash" viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></symbol>
+</svg>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="?screen=upload"><span class="logo-slot" aria-hidden="true">LOGO</span>Tartarus</a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="?screen=upload" data-nav="upload analysis results">Analyze</a>
+      <a href="?screen=history" data-nav="history">History</a>
+      <a href="?screen=wiki" data-nav="wiki">Wiki</a>
+      <a href="?screen=cheatsheet" data-nav="cheatsheet">Cheatsheet</a>
+    </nav>
+    <div class="nav-right">
+      <button class="cmd-btn" type="button"><svg class="icon sm"><use href="#i-search"/></svg><span class="cmd-label">Search tools and wiki</span><kbd>Ctrl K</kbd></button>
+      <button class="icon-btn" type="button" id="theme" aria-label="Switch to day mode"><svg class="icon"><use href="#i-sun"/></svg></button>
+      <button class="icon-btn nav-menu" type="button" aria-label="Open menu"><svg class="icon"><use href="#i-menu"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- ============================ 1. Upload ============================ -->
+<section data-screen="upload" class="upload">
+  <div class="canopy" data-canopy aria-hidden="true"></div>
+  <div class="petals wind" data-petals="16" aria-hidden="true"></div>
+  <div class="wrap upload-grid">
+    <div>
+      <h1>Drop an image.<br>Get the flag.</h1>
+      <p class="lede">Tartarus runs <strong>eight steganalysis tools</strong> on your CTF image at once and shows each finding the moment its tool finishes.</p>
+      <form onsubmit="return false">
+        <label class="drop">
+          <span class="drop-icon"><svg class="icon"><use href="#i-upload"/></svg></span>
+          <span class="drop-text"><b>Drop an image or paste it</b><span>PNG, JPEG, BMP, GIF, WEBP or TIFF, up to 20 MB</span></span>
+          <span class="btn btn-outline sm">Choose file</span>
+        </label>
+        <div class="form-row">
+          <div class="field">
+            <label for="pw">Passphrase <span class="muted">(optional, for steghide)</span></label>
+            <div class="input"><svg class="icon sm"><use href="#i-key"/></svg><input id="pw" type="password" placeholder="Leave empty if the image has none" autocomplete="off"><button class="icon-btn" type="button" aria-label="Show passphrase"><svg class="icon sm"><use href="#i-eye"/></svg></button></div>
+          </div>
+          <button class="btn btn-primary" type="submit" disabled>Analyze <kbd class="kbd-hint">Enter</kbd></button>
+        </div>
+        <p class="ready"><span class="dot" aria-hidden="true"></span><b>8 analyzers ready</b> file, exiftool, pngcheck, strings, zsteg, bit planes, binwalk, steghide</p>
+      </form>
+    </div>
+    <div class="stage" id="stage" aria-label="The red channel of the sample image split into its 8 bit planes. Plane 0 holds a flag written as text.">
+      <div class="stage-light"></div>
+      <div class="stack" id="stack"></div>
+      <p class="stage-caption">Red channel of <code>challenge.png</code>, planes 7 to 0. Drag to turn it.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ 2. Analysis ============================ -->
+<section data-screen="analysis" class="screen">
+  <div class="wrap">
+    <div class="page-head">
+      <h1>Analyzing challenge.png</h1>
+      <p>Each tool runs in its own sandbox with a 60 second limit. Findings appear here as they land, so you can start reading before the last tool is done.</p>
+    </div>
+    <div class="analysis-grid">
+      <aside class="analysis-side">
+        <div class="enso-loader" style="--size:260px">
+          <svg viewBox="0 0 200 200" aria-hidden="true"><path class="brush" d="M 150 38 C 192 72, 190 146, 132 170 C 80 192, 22 162, 14 104 C 8 56, 52 14, 104 12 C 124 12, 138 18, 146 26"/><path class="bristle" d="M 150 45 C 186 78, 182 140, 130 162 C 82 182, 30 156, 22 104"/></svg>
+          <div class="inner"><b class="num">5/8</b><span>tools finished</span></div>
+        </div>
+        <div class="filecard"><img src="assets/challenge.png" alt=""><div><b>challenge.png</b><span>PNG, 512 × 512, 446 KB</span><br><code>sha256 565a7b56…5ba0cc</code></div></div>
+        <p class="queue-note">Started <b>00:00:07</b> ago. Results stay at this address for 24 hours, so you can close the tab.</p>
+        <button class="btn btn-ghost sm" type="button"><svg class="icon sm"><use href="#i-x"/></svg>Cancel analysis</button>
+      </aside>
+      <div>
+        <div class="early"><svg class="icon"><use href="#i-flag"/></svg><span><b>1 flag found already.</b> binwalk carved a ZIP from after the image's end.</span><a class="btn btn-primary sm" href="?screen=results">Open results <svg class="icon sm"><use href="#i-arrow"/></svg></a></div>
+        <div class="runlist" role="list">
+          <div class="run done-none" role="listitem"><span class="st"><svg class="icon"><use href="#i-check"/></svg></span><code>file</code><span class="what">Checks the real type from magic bytes</span><span class="stamp nothing">Nothing</span><span class="t">0.1 s</span></div>
+          <div class="run done-found" role="listitem"><span class="st"><svg class="icon"><use href="#i-check"/></svg></span><code>exiftool</code><span class="what">Reads metadata and text chunks</span><span class="stamp found">Found</span><span class="t">0.4 s</span></div>
+          <div class="run done-found" role="listitem"><span class="st"><svg class="icon"><use href="#i-check"/></svg></span><code>pngcheck</code><span class="what">Validates chunks and CRCs</span><span class="stamp found">Found</span><span class="t">0.2 s</span></div>
+          <div class="run done-found" role="listitem"><span class="st"><svg class="icon"><use href="#i-check"/></svg></span><code>binwalk</code><span class="what">Finds files hidden inside</span><span class="stamp found">Found</span><span class="t">1.9 s</span></div>
+          <div class="run done-found" role="listitem"><span class="st"><svg class="icon"><use href="#i-check"/></svg></span><code>strings</code><span class="what">Prints readable text</span><span class="stamp found">Found</span><span class="t">0.3 s</span></div>
+          <div class="run" role="listitem"><span class="st"><span class="spin"></span></span><code>bit planes</code><span class="what">Splits R, G, B, A into 32 planes</span><span class="stamp running">Running</span><span class="t">3.8 s</span></div>
+          <div class="run" role="listitem"><span class="st"><span class="spin"></span></span><code>zsteg</code><span class="what">Tries LSB and bit orders</span><span class="stamp running">Running</span><span class="t">6.2 s</span></div>
+          <div class="run queued" role="listitem"><span class="st"><i></i></span><code style="color:inherit">steghide</code><span class="what">Extracts with your passphrase</span><span class="stamp running">Queued</span><span class="t">–</span></div>
+        </div>
+        <div class="livelog">
+          <div class="livelog-head"><span class="live"></span>Live output<span>job tar_8f92c1</span></div>
+<pre><b>00:00.1</b>  file      PNG image data, 512 x 512, 8-bit/color RGBA, non-interlaced
+<b>00:00.4</b>  exiftool  Comment: <em>look deeper than the pixels</em>
+<b>00:00.5</b>  pngcheck  additional data after IEND chunk: 139 bytes
+<b>00:02.3</b>  binwalk   0x6F80F  Zip archive data, name: flag.txt
+<b>00:02.4</b>  strings   <em>TARTARUS{z1p_4ft3r_13nd}</em>
+<b>00:03.8</b>  planes    r 7 6 5 4 3 2 1 0, g 7 6 5 4 …<span class="c">▌</span></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ 3. Results ============================ -->
+<section data-screen="results" class="screen">
+  <div class="wrap">
+    <div class="res-head">
+      <img src="assets/challenge.png" alt="challenge.png">
+      <div>
+        <h1>challenge.png</h1>
+        <div class="meta">
+          <span class="pill">PNG, RGBA</span><span class="pill num">512 × 512</span><span class="pill num">446 KB</span>
+          <span class="pill"><span class="k">SHA-256</span><code>565a7b56…5ba0cc</code><button type="button" aria-label="Copy SHA-256"><svg class="icon sm"><use href="#i-copy"/></svg></button></span>
+          <span class="pill"><svg class="icon sm"><use href="#i-clock"/></svg><span class="num">Deleted in 23 h 41 min</span></span>
+        </div>
+      </div>
+      <div class="res-actions"><a class="btn btn-outline sm" href="?screen=upload"><svg class="icon sm"><use href="#i-upload"/></svg>New image</a><button class="btn btn-secondary sm" type="button"><svg class="icon sm"><use href="#i-download"/></svg>Report (JSON)</button></div>
+    </div>
+
+    <div class="capture">
+      <div class="seal">Captured<small>2 of 8 tools</small></div>
+      <div>
+        <h2>Flag found<span class="stamp found cap-sm">Captured</span></h2>
+        <div class="flagline"><span>TARTARUS{z1p_4ft3r_13nd}</span><button class="btn btn-primary sm" type="button"><svg class="icon sm"><use href="#i-copy"/></svg>Copy</button></div>
+        <p class="src">In <code>flag.txt</code>, inside a ZIP that starts at <code>0x6F80F</code>, after the PNG's end. Found by <code>binwalk</code> and <code>strings</code>.</p>
+      </div>
+      <div class="lead">
+        <img src="assets/planes/r0.png" alt="Red bit plane 0, which shows a line of text">
+        <div><b>Plane R0 holds text</b><span>Tartarus can't read pictures of text, so check it with your own eyes.</span><a href="?screen=results&amp;tab=planes">Open bit planes <svg class="icon sm"><use href="#i-arrow"/></svg></a></div>
+      </div>
+    </div>
+
+    <div class="res-tabs">
+      <div class="tabs" role="tablist" aria-label="Result views">
+        <button class="tab" role="tab" data-tab="findings">Findings <span class="count">8</span></button>
+        <button class="tab" role="tab" data-tab="planes">Bit planes <span class="count">32</span></button>
+        <button class="tab" role="tab" data-tab="hex">Hex</button>
+        <button class="tab" role="tab" data-tab="downloads">Downloads <span class="count">4</span></button>
+        <span class="tab-ind" aria-hidden="true"></span>
+      </div>
+      <span class="hint">Switch views <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd></span>
+    </div>
+
+    <div class="res-panel">
+      <!-- findings -->
+      <div class="panel" data-panel="findings">
+        <div class="cards">
+          <div class="cards-col">
+            <article class="tool is-found">
+              <div class="tool-head"><div class="tool-name"><b>Embedded files</b><code>binwalk</code></div><span class="stamp found"><svg class="icon"><use href="#i-check"/></svg>Found</span></div>
+              <p><strong>A ZIP archive sits after the image ends.</strong> It holds one file, <code>flag.txt</code>, 25 bytes, stored without compression.</p>
+              <div class="evidence"><span class="k">DECIMAL   HEX       DESCRIPTION</span>
+0         0x0       PNG image, 512 x 512, 8-bit/color RGBA
+456719    <mark>0x6F80F</mark>   Zip archive data, name: flag.txt</div>
+              <div class="tool-foot"><a class="btn btn-ghost sm" href="?screen=results&amp;tab=hex"><svg class="icon sm"><use href="#i-binary"/></svg>Show in hex</a><a class="btn btn-ghost sm" href="?screen=results&amp;tab=downloads"><svg class="icon sm"><use href="#i-download"/></svg>flag.txt</a><span class="time">1.9 s</span></div>
+            </article>
+            <article class="tool is-found">
+              <div class="tool-head"><div class="tool-name"><b>Bit planes</b><code>32 planes</code></div><span class="stamp found"><svg class="icon"><use href="#i-check"/></svg>Found</span></div>
+              <p><strong>Plane R0 looks nothing like the planes around it.</strong> Its pixels form a line of text instead of noise.</p>
+              <img class="thumb-plane" src="assets/planes/r0.png" alt="Red plane 0">
+              <div class="tool-foot"><a class="btn btn-ghost sm" href="?screen=results&amp;tab=planes"><svg class="icon sm"><use href="#i-layers"/></svg>Open all planes</a><span class="time">4.6 s</span></div>
+            </article>
+            <article class="tool">
+              <div class="tool-head"><div class="tool-name"><b>LSB patterns</b><code>zsteg</code></div><span class="stamp timeout"><svg class="icon"><use href="#i-clock"/></svg>Timeout</span></div>
+              <p><strong>Stopped after 60 s</strong> while trying <code>b1,rgba,lsb,xy</code>. Big images can need longer. The other tools are not affected.</p>
+              <div class="tool-foot"><button class="btn btn-outline sm" type="button"><svg class="icon sm"><use href="#i-refresh"/></svg>Run again with 180 s</button><span class="time">60.0 s</span></div>
+            </article>
+          </div>
+          <div class="cards-col">
+            <article class="tool is-found">
+              <div class="tool-head"><div class="tool-name"><b>Readable text</b><code>strings -n 6</code></div><span class="stamp found"><svg class="icon"><use href="#i-check"/></svg>Found</span></div>
+              <p><strong>A flag-shaped string</strong> appears near the end of the file, next to a ZIP file name.</p>
+              <div class="evidence"><span class="k">0x6F82D</span>  flag.txt
+<span class="k">0x6F835</span>  <mark>TARTARUS{z1p_4ft3r_13nd}</mark>
+<span class="k">0x6F87C</span>  flag.txt</div>
+              <div class="tool-foot"><button class="btn btn-ghost sm" type="button"><svg class="icon sm"><use href="#i-copy"/></svg>Copy flag</button><span class="time">0.3 s</span></div>
+            </article>
+            <article class="tool is-found">
+              <div class="tool-head"><div class="tool-name"><b>Metadata</b><code>exiftool</code></div><span class="stamp found"><svg class="icon"><use href="#i-check"/></svg>Found</span></div>
+              <p><strong>A comment that reads like a hint.</strong> No camera data, no GPS.</p>
+              <div class="evidence"><span class="k">Comment   </span> <mark>look deeper than the pixels</mark>
+<span class="k">Software  </span> tartarus-sample-gen</div>
+              <div class="tool-foot"><span class="time">0.4 s</span></div>
+            </article>
+            <article class="tool is-found">
+              <div class="tool-head"><div class="tool-name"><b>Chunks and CRCs</b><code>pngcheck</code></div><span class="stamp found"><svg class="icon"><use href="#i-check"/></svg>Found</span></div>
+              <p><strong>139 bytes after IEND.</strong> Every chunk CRC is valid, so the image itself was not tampered with.</p>
+              <div class="tool-foot"><a class="btn btn-ghost sm" href="?screen=results&amp;tab=hex"><svg class="icon sm"><use href="#i-binary"/></svg>Jump to IEND</a><span class="time">0.2 s</span></div>
+            </article>
+            <article class="tool">
+              <div class="tool-head"><div class="tool-name"><b>File type</b><code>file</code></div><span class="stamp nothing"><svg class="icon"><use href="#i-check"/></svg>Nothing</span></div>
+              <p>The bytes match the name: a real PNG, <code>89 50 4E 47</code>.</p>
+              <div class="tool-foot"><span class="time">0.1 s</span></div>
+            </article>
+            <article class="tool">
+              <div class="tool-head"><div class="tool-name"><b>Passphrase extract</b><code>steghide</code></div><span class="stamp skipped">Skipped</span></div>
+              <p>steghide reads JPEG, BMP, WAV and AU files only, so it did not run on this PNG.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+
+      <!-- bit planes -->
+      <div class="panel" data-panel="planes">
+        <div class="planes-wrap">
+          <div class="pgrid" id="pgrid"></div>
+          <div class="pviewer">
+            <h3>Plane <code id="pv-name">R0</code><span class="stamp found" style="margin-left:auto">Text</span></h3>
+            <img id="pv-img" src="assets/planes/r0.png" alt="Selected bit plane">
+            <div class="row2"><div class="seg" id="pv-ch"><button aria-pressed="true">R</button><button>G</button><button>B</button><button>A</button></div><span class="muted mono" style="font-size:13px">bit</span><input type="range" min="0" max="7" value="0" id="pv-bit" aria-label="Bit"><code id="pv-bitv">0</code></div>
+            <div class="row2"><button class="btn btn-outline sm" type="button"><svg class="icon sm"><use href="#i-download"/></svg>Plane PNG</button><button class="btn btn-ghost sm" type="button">Invert</button><span class="note" style="margin-left:auto"><kbd>←</kbd> <kbd>→</kbd> bit</span></div>
+            <p class="note">Each pixel is white where that bit is 1. Plane 7 shows the picture, plane 0 is usually noise, so text there means someone wrote it on purpose.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- hex -->
+      <div class="panel" data-panel="hex">
+        <div class="hex-wrap">
+          <nav class="jumps" aria-label="Jump to">
+            <span class="group">Structure</span>
+            <a class="jump" href="#"><span class="sw" style="background:var(--gold)"></span>PNG signature<code>0x0</code></a>
+            <a class="jump" href="#">IHDR<code>0x8</code></a>
+            <a class="jump" href="#">tEXt Comment<code>0x21</code></a>
+            <a class="jump" href="#">IDAT × 7<code>0x78</code></a>
+            <a class="jump" href="#"><span class="sw" style="background:var(--gold)"></span>IEND<code>0x6F803</code></a>
+            <span class="group">Findings</span>
+            <a class="jump on" href="#"><span class="sw" style="background:var(--crimson)"></span>ZIP after IEND<code>0x6F80F</code></a>
+            <a class="jump" href="#"><span class="sw" style="background:var(--blossom)"></span>Flag text<code>0x6F835</code></a>
+          </nav>
+          <div>
+            <div class="hex-tools"><div class="input"><svg class="icon sm"><use href="#i-search"/></svg><input value="TARTARUS{" aria-label="Find bytes or text"></div><span class="found">1 match at <code>0x6F835</code></span><div class="seg"><button aria-pressed="true">Hex</button><button>Dec</button></div></div>
+            <div class="hex" id="hex"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- downloads -->
+      <div class="panel" data-panel="downloads">
+        <div class="dl-list">
+          <table class="table">
+            <thead><tr><th>File</th><th class="hide-sm">From</th><th class="hide-sm">SHA-256</th><th></th></tr></thead>
+            <tbody>
+              <tr><td><div class="dl-name"><span class="ic"><svg class="icon"><use href="#i-filetext"/></svg></span><div><b>flag.txt</b><span>25 B, from the carved ZIP</span></div></div></td><td class="hide-sm"><code>binwalk</code></td><td class="hide-sm"><code>4f1c09…7e22</code></td><td style="text-align:right"><button class="btn btn-outline sm" type="button"><svg class="icon sm"><use href="#i-download"/></svg>Download</button></td></tr>
+              <tr><td><div class="dl-name"><span class="ic"><svg class="icon"><use href="#i-pkg"/></svg></span><div><b>after-iend.zip</b><span>139 B, bytes 0x6F80F to the end</span></div></div></td><td class="hide-sm"><code>binwalk</code></td><td class="hide-sm"><code>b81d3a…01c4</code></td><td style="text-align:right"><button class="btn btn-outline sm" type="button"><svg class="icon sm"><use href="#i-download"/></svg>Download</button></td></tr>
+              <tr><td><div class="dl-name"><span class="ic"><svg class="icon"><use href="#i-layers"/></svg></span><div><b>bit-planes.zip</b><span>32 PNGs, R, G, B, A × 8</span></div></div></td><td class="hide-sm"><code>bit planes</code></td><td class="hide-sm"><code>9a20ef…c3b8</code></td><td style="text-align:right"><button class="btn btn-outline sm" type="button"><svg class="icon sm"><use href="#i-download"/></svg>Download</button></td></tr>
+              <tr><td><div class="dl-name"><span class="ic"><svg class="icon"><use href="#i-file"/></svg></span><div><b>report.json</b><span>Every tool's raw output</span></div></div></td><td class="hide-sm"><code>tartarus</code></td><td class="hide-sm"><code>e77b15…902d</code></td><td style="text-align:right"><button class="btn btn-outline sm" type="button"><svg class="icon sm"><use href="#i-download"/></svg>Download</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="safety"><svg class="icon sm"><use href="#i-shield"/></svg>Extracted files are never opened or run on the server. Check them in a sandbox before you open them yourself.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ 4. History ============================ -->
+<section data-screen="history" class="screen">
+  <div class="wrap">
+    <div class="page-head"><h1>History</h1><p>Analyses started from this browser in the last 24 hours. Tartarus has no accounts, so this list lives on your device only.</p></div>
+    <div data-state="filled">
+      <div class="hist-tools"><div class="input"><svg class="icon sm"><use href="#i-search"/></svg><input placeholder="Filter by file name or flag" aria-label="Filter history"></div><button class="btn btn-ghost sm" type="button"><svg class="icon sm"><use href="#i-trash"/></svg><span class="lbl">Clear history</span></button></div>
+      <div class="hist">
+        <div class="hrow"><img src="assets/challenge.png" alt=""><div><b>challenge.png</b><span class="sub">12 min ago · <code>tar_8f92c1</code></span></div><div class="find"><span class="stamp found">1 flag</span>6 tools found something</div><span class="exp num">23 h 41 min left</span><a class="btn btn-outline sm" href="?screen=results">Open</a></div>
+        <div class="hrow"><img src="assets/planes/g7.png" alt=""><div><b>harbour-at-night.jpg</b><span class="sub">1 h ago · <code>tar_51e0aa</code></span></div><div class="find"><span class="stamp error">Wrong passphrase</span>steghide could not extract</div><span class="exp num">22 h 58 min left</span><a class="btn btn-outline sm" href="?screen=results">Open</a></div>
+        <div class="hrow"><img src="assets/planes/b6.png" alt=""><div><b>qr-maybe.bmp</b><span class="sub">3 h ago · <code>tar_0c77d2</code></span></div><div class="find"><span class="stamp nothing">Nothing</span>All 8 tools came back clean</div><span class="exp num">20 h 12 min left</span><a class="btn btn-outline sm" href="?screen=results">Open</a></div>
+        <div class="hrow"><img src="assets/planes/r5.png" alt=""><div><b>noise.gif</b><span class="sub">5 h ago · <code>tar_9b2f41</code></span></div><div class="find"><span class="stamp timeout">2 timeouts</span>zsteg and binwalk ran out of time</div><span class="exp num">18 h 03 min left</span><a class="btn btn-outline sm" href="?screen=results">Open</a></div>
+        <div class="hrow expired"><img src="assets/planes/a6.png" alt=""><div><b>first-try.png</b><span class="sub">Yesterday · <code>tar_77ad03</code></span></div><div class="find"><span class="stamp skipped">Deleted</span>Results are removed after 24 hours</div><span class="exp">Expired</span><a class="btn btn-ghost sm" href="?screen=upload">Upload again</a></div>
+      </div>
+      <p class="hist-note"><svg class="icon sm"><use href="#i-info"/></svg>Closing the browser's site data clears this list. The server deletes the images and results on its own after 24 hours.</p>
+    </div>
+    <div data-state="empty" class="empty">
+      <h2>Nothing analyzed yet</h2>
+      <p>Images you analyze in this browser show up here for 24 hours. Try the sample image if you want to see a full result first.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-primary" href="?screen=upload"><svg class="icon sm"><use href="#i-upload"/></svg>Analyze an image</a><a class="btn btn-outline" href="?screen=results">Open the sample result</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ 5. Wiki article ============================ -->
+<section data-screen="wiki" class="screen">
+  <div class="wrap wiki-grid">
+    <nav class="wiki-nav" aria-label="Wiki articles">
+      <span class="group">Techniques</span>
+      <a href="#">LSB steganography</a><a href="#" aria-current="page">Bit planes</a><a href="#">EXIF and metadata</a><a href="#">PNG chunks and CRC</a><a href="#">Data after EOF</a><a href="#">steghide</a><a href="#">JPEG DCT</a><a href="#">Polyglot files</a><a href="#">File carving</a><a href="#">Colour palettes</a>
+    </nav>
+    <article class="article">
+      <p class="crumbs">Wiki / Techniques</p>
+      <h1>Bit plane steganography</h1>
+      <div class="byline"><span>By prakhar81980</span><span>4 min read</span><div class="tagrow"><span>png</span><span>bit-planes</span><span>beginner</span></div></div>
+      <p>Bit plane steganography hides data, such as a flag, some text or a QR code, in one binary layer of an image. In a 24-bit image every pixel has three colour channels, red, green and blue, and each channel is an 8-bit number from 0 to 255.</p>
+      <p>Take the same bit position from every pixel of one channel and you get a 1-bit black-and-white image called a <strong>bit plane</strong>. Each channel splits into 8 planes, 24 for RGB. Bit 7 carries the picture's main shapes; bit 0 changes the colour by only 1 out of 255, which is why it is a good hiding place.</p>
+      <figure class="figure">
+        <div class="strip" id="strip"></div>
+        <figcaption>The red channel of the sample image, planes 7 to 0. Plane 0 should be noise; here it holds a line of text.</figcaption>
+      </figure>
+      <h2 id="how">How it works</h2>
+      <p>Changing a red value from <code>182</code> to <code>183</code> flips only the rightmost bit. The pixel looks the same to your eye, but plane 0 now carries one bit of the message.</p>
+<pre><span class="c">One pixel's red channel (182 → 183)</span>
+Bit position:  7   6   5   4   3   2   1  [0]
+Before (182):  1   0   1   1   0   1   1  [0]
+After  (183):  1   0   1   1   0   1   1  <span class="hl">[1]</span></pre>
+      <h2 id="detect">How to detect it</h2>
+      <ol>
+        <li><strong>Split the channels</strong> into red, green and blue (and alpha, if there is one).</li>
+        <li><strong>Render all 8 planes</strong> of each channel, with 0 as black and 1 as white.</li>
+        <li><strong>Look at the low planes</strong>, 0 to 2, for text, QR codes or straight edges that do not belong to the picture.</li>
+        <li><strong>Use a tool</strong> such as zsteg or StegSolve, or let Tartarus render all 32 planes at once.</li>
+      </ol>
+      <h2 id="sources">Sources</h2>
+      <ul class="sources"><li><a href="#">HackTricks: Stego Tricks</a></li><li><a href="#">CTF101: Steganography</a></li><li><a href="#">Wikipedia: Bit plane</a></li></ul>
+    </article>
+    <aside class="toc">
+      <nav aria-label="On this page"><b>On this page</b><a class="on" href="#">What it is</a><a href="#how">How it works</a><a href="#detect">How to detect it</a><a href="#sources">Sources</a></nav>
+      <div class="tryit"><img src="assets/challenge.png" alt=""><b>Try it on the sample</b><span>See all 32 planes of this image, with the flag in R0.</span><a class="btn btn-outline sm" href="?screen=results&amp;tab=planes">Open bit planes</a></div>
+    </aside>
+  </div>
+</section>
+
+<!-- ============================ 6. Cheatsheet ============================ -->
+<section data-screen="cheatsheet" class="screen">
+  <div class="wrap">
+    <div class="page-head"><h1>CTF image cheatsheet</h1><p>The commands Tartarus runs for you, so you can run them yourself, plus the bytes to look for in a hex editor.</p></div>
+    <div class="cheat-tools"><div class="input"><svg class="icon sm"><use href="#i-search"/></svg><input placeholder="Search commands, tools or bytes" aria-label="Search the cheatsheet"><kbd>/</kbd></div><div class="seg" role="group" aria-label="Format"><button aria-pressed="true">All</button><button>PNG</button><button>JPEG</button><button>BMP</button><button>GIF</button></div></div>
+    <div class="cheat-grid">
+      <div>
+        <section class="cheat-block">
+          <h2>The first minute on any image</h2>
+          <p>Run these in order. Most CTF image flags fall to one of them.</p>
+          <ol class="steps">
+            <li><span><b>What is it really?</b> Trust bytes, not the extension.</span><div class="cmd"><span class="p">$</span>file challenge.png<button class="icon-btn" aria-label="Copy"><svg class="icon sm"><use href="#i-copy"/></svg></button></div></li>
+            <li><span><b>Read every metadata field</b>, including comments.</span><div class="cmd"><span class="p">$</span>exiftool -a -u challenge.png<button class="icon-btn" aria-label="Copy"><svg class="icon sm"><use href="#i-copy"/></svg></button></div></li>
+            <li><span><b>Look for readable text</b> of 6 characters or more.</span><div class="cmd"><span class="p">$</span>strings -n 6 challenge.png | grep -i flag<button class="icon-btn" aria-label="Copy"><svg class="icon sm"><use href="#i-copy"/></svg></button></div></li>
+            <li><span><b>Find files glued inside</b> and pull them out.</span><div class="cmd"><span class="p">$</span>binwalk -e challenge.png<button class="icon-btn" aria-label="Copy"><svg class="icon sm"><use href="#i-copy"/></svg></button></div></li>
+            <li><span><b>Check PNG chunks</b> and bytes after IEND.</span><div class="cmd"><span class="p">$</span>pngcheck -v challenge.png<button class="icon-btn" aria-label="Copy"><svg class="icon sm"><use href="#i-copy"/></svg></button></div></li>
+            <li><span><b>Try every LSB order</b> on PNG and BMP.</span><div class="cmd"><span class="p">$</span>zsteg -a challenge.png<button class="icon-btn" aria-label="Copy"><svg class="icon sm"><use href="#i-copy"/></svg></button></div></li>
+            <li><span><b>Extract with a passphrase</b> on JPEG and BMP.</span><div class="cmd"><span class="p">$</span>steghide extract -sf image.jpg -p "passphrase"<button class="icon-btn" aria-label="Copy"><svg class="icon sm"><use href="#i-copy"/></svg></button></div></li>
+          </ol>
+        </section>
+      </div>
+      <div>
+        <section class="cheat-block">
+          <h2>Magic bytes</h2>
+          <p>The first bytes of a file tell you what it really is.</p>
+          <table class="table"><thead><tr><th>Format</th><th>Starts with</th></tr></thead><tbody>
+            <tr><td>PNG</td><td><span class="bytes">89 50 4E 47 0D 0A 1A 0A</span></td></tr>
+            <tr><td>JPEG</td><td><span class="bytes">FF D8 FF</span></td></tr>
+            <tr><td>GIF</td><td><span class="bytes">47 49 46 38</span> <span class="muted">GIF8</span></td></tr>
+            <tr><td>BMP</td><td><span class="bytes">42 4D</span> <span class="muted">BM</span></td></tr>
+            <tr><td>WEBP</td><td><span class="bytes">52 49 46 46 … 57 45 42 50</span></td></tr>
+            <tr><td>ZIP</td><td><span class="bytes">50 4B 03 04</span> <span class="muted">PK</span></td></tr>
+          </tbody></table>
+        </section>
+        <section class="cheat-block">
+          <h2>Where a file should end</h2>
+          <p>Anything after these bytes was added on purpose.</p>
+          <table class="table"><thead><tr><th>Format</th><th>Ends with</th></tr></thead><tbody>
+            <tr><td>PNG</td><td><span class="bytes">49 45 4E 44 AE 42 60 82</span> <span class="muted">IEND</span></td></tr>
+            <tr><td>JPEG</td><td><span class="bytes">FF D9</span></td></tr>
+            <tr><td>GIF</td><td><span class="bytes">3B</span></td></tr>
+            <tr><td>ZIP</td><td><span class="bytes">50 4B 05 06</span> <span class="muted">end record</span></td></tr>
+          </tbody></table>
+        </section>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ 7. 404 / Error ============================ -->
+<section data-screen="notfound" class="screen">
+  <div class="wrap lost">
+    <div class="petals" data-petals="6"></div>
+    <div class="big-code" aria-hidden="true" data-code>404</div>
+    <div>
+      <h1 data-title>Nothing hidden here.</h1>
+      <p data-body>No result lives at <code>/result/tar_00000</code>. It may have passed its 24 hours, or the link is missing a character.</p>
+      <div class="actions"><a class="btn btn-primary" href="?screen=upload"><svg class="icon sm"><use href="#i-upload"/></svg>Analyze an image</a><a class="btn btn-outline" href="?screen=history">Open history</a></div>
+      <p class="reqid" data-req hidden>Request ID <code>req_4c91e7a2</code>. Share it in #tartarus if this keeps happening.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ 8. Rate limited ============================ -->
+<section data-screen="limited" class="screen">
+  <div class="wrap limit">
+    <div class="petals" data-petals="6"></div>
+    <div>
+      <h1>Slow down for a few minutes.</h1>
+      <p>Each visitor can start <strong>5 analyses every 10 minutes</strong>, so the workers stay free for everyone. Your next upload opens at <strong class="num">20:14</strong>.</p>
+      <div class="meanwhile"><b>While you wait</b>
+        <a class="mw" href="?screen=results"><svg class="icon"><use href="#i-flag"/></svg>Finish reading your last result<span>challenge.png</span></a>
+        <a class="mw" href="?screen=cheatsheet"><svg class="icon"><use href="#i-terminal"/></svg>Run the commands yourself<span>Cheatsheet</span></a>
+        <a class="mw" href="?screen=wiki"><svg class="icon"><use href="#i-book"/></svg>Learn the technique you hit<span>Wiki</span></a>
+      </div>
+    </div>
+    <div class="timer">
+      <div class="enso-loader">
+        <svg viewBox="0 0 200 200" aria-hidden="true"><path class="brush" d="M 150 38 C 192 72, 190 146, 132 170 C 80 192, 22 162, 14 104 C 8 56, 52 14, 104 12 C 124 12, 138 18, 146 26"/><path class="bristle" d="M 150 45 C 186 78, 182 140, 130 162 C 82 182, 30 156, 22 104"/></svg>
+        <div class="inner"><b class="num" id="count">04:12</b><span>until your next upload</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span class="brand"><span class="logo-slot" aria-hidden="true">LOGO</span>Tartarus</span>
+    <span>Open source under the MIT licence. Uploads and results are deleted after 24 hours.</span>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
