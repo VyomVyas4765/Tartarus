@@ -278,7 +278,7 @@
   .drop .btn { margin-left: 0; width: 100%; }
   .form-row { grid-template-columns: 1fr; }
   .form-row .btn { width: 100%; }
-  .stage { height: 340px; order: -1; margin: 0 -16px; }
+  .stage { height: 320px; order: 1; margin: var(--s-4) -16px 0; }   /* phone: the task first, the 3D stack after it */
   .stack { scale: .6; }
   .plane .tag { display: none; }
 
@@ -374,7 +374,7 @@
 .canopy .mark { fill: var(--mark); opacity: var(--mark-o); }
 .canopy .mark.reflect { opacity: calc(var(--mark-o) * .35); }
 :root, .night { --bark: #4a2228; --bloom-1: #e8304f; --bloom-2: #b81c3a; --bloom-3: #ff6f86; --bloom-core: #ffd9df; --bough-o: .6;
-  --moon: .2; --moon-c: #d0243f; --moon-hi: #ff6b7f; --mark: #ff5070; --mark-o: .1; --hill: rgb(255 80 105); --hill-1: .045; --hill-2: .045; --hill-3: .055; }
+  --moon: .09; --moon-c: #d0243f; --moon-hi: #ff6b7f; --mark: #ff5070; --mark-o: .05; --hill: rgb(255 80 105); --hill-1: .045; --hill-2: .045; --hill-3: .055; }
 .day { --bark: #1f1715; --bloom-1: #f094aa; --bloom-2: #e26a88; --bloom-3: #f7bccb; --bloom-core: #b3152f; --bough-o: .9;
   --moon: .13; --moon-c: #c8243c; --moon-hi: #f06a7e; --mark: #5a1a24; --mark-o: .09; --hill: rgb(170 120 125); --hill-1: .075; --hill-2: .085; --hill-3: .1; }
 :root .canopy .bough, .night .canopy .bough { filter: drop-shadow(0 0 3px rgb(255 50 80 / .35)); }
@@ -412,3 +412,13 @@
 .upload h1, .upload .lede, .upload .stage-caption { text-shadow: 0 0 10px var(--paper), 0 0 22px var(--paper), 0 0 36px var(--paper); }
 
 .day .canopy .bough use, .day .canopy .bud { stroke: #c4304e; stroke-width: 1.4; stroke-opacity: .55; }
+
+/* history: quiet status labels (a dot + sentence-case text), not rubber stamps */
+.hrow .stamp { rotate: 0deg; transform: none; box-shadow: none; text-transform: none; letter-spacing: 0; font: 550 13px/1 var(--font-sans);
+  padding: 6px 10px 6px 9px; border-radius: var(--r-pill); background: var(--paper-high); color: var(--ink); gap: 7px; }
+.hrow .stamp::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--st); flex: none; }
+.hrow .stamp.error { background: var(--paper-high); color: var(--ink); box-shadow: none; }
+.hrow .stamp .icon { display: none; }
+
+/* night: the right-hand range sits further back */
+:root:not(.day) .canopy #m3, .night .canopy #m3 { opacity: .5; }
