@@ -2,7 +2,7 @@
 
 A full interface design for Tartarus (issue #6): 8 screens, desktop 1440 and phone 390, night and day mode, plus a components page and the design tokens.
 
-**Figma (view only, no login needed):** FIGMA_LINK
+**Figma (view only, no login needed):** https://www.figma.com/design/m3KwZAxwjRNfAuC8DJba8x/Tartarus-design?node-id=0-1
 
 ## The idea
 
@@ -65,6 +65,7 @@ Then open http://localhost:8000. Each screen has its own address, and `&theme=da
 | Server error | `index.html?screen=notfound&state=error` | — (in prototype) |
 | Rate limited | `index.html?screen=limited` | `13-rate-limited-429-*` |
 | Components | `components.html` | `14-components-*` |
+| Phone menu, open | `index.html?menu=open` (below 860 px) | attached to the PR |
 
 `exports/` has 16 curated screenshots (`<name>-<desktop|mobile>-<night|day>.png`): all primary screens, tabs, and components in night desktop, plus day desktop and mobile night views for key screens (`01-upload` and `03-results-findings`). Desktop is 1440 wide, phone is 390 wide at 2x. Each frame is cut to its content's height.
 
