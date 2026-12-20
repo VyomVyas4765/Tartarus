@@ -238,7 +238,13 @@ kbd {
 .tool.is-running::before { content: ""; position: absolute; inset: 0 0 auto; height: 2px; background: linear-gradient(90deg, transparent, var(--crimson), transparent); background-size: 40% 100%; background-repeat: no-repeat; animation: sweep 1.4s var(--ease-out) infinite; }
 @keyframes sweep { from { background-position: -40% 0; } to { background-position: 140% 0; } }
 .skel { height: 10px; border-radius: 4px; background: var(--paper-high); }
-.thumb-plane { width: 100%; aspect-ratio: 5 / 1; object-fit: cover; object-position: 50% 93%; background: #000; border-radius: var(--r-1); image-rendering: pixelated; box-shadow: 0 0 0 1px var(--line); }
+/* bit planes: one sprite (assets/planes.png), 8 columns (bit 7..0) x 4 rows (R, G, B, A); --pc / --pr pick the tile */
+.pimg { display: block; aspect-ratio: 1; background: #000 url(assets/planes.png) no-repeat; background-size: 800% 400%;
+  background-position: calc(var(--pc, 7) * 100% / 7) calc(var(--pr, 0) * 100% / 3); image-rendering: pixelated; }
+/* a strip cut from a tile: the same as object-fit: cover with object-position: 50% 93% */
+.pcrop { display: block; position: relative; overflow: hidden; background: #000; }
+.pcrop > .pimg { position: absolute; left: 0; width: 100%; top: 93%; transform: translateY(-93%); }
+.thumb-plane { width: 100%; aspect-ratio: 5 / 1; border-radius: var(--r-1); box-shadow: 0 0 0 1px var(--line); }
 
 /* ---------- tabs: sliding paper panel ---------- */
 .tabs { position: relative; display: inline-flex; gap: 2px; padding: 4px; border-radius: 12px; background: var(--paper-raised); box-shadow: var(--edge); max-width: 100%; overflow-x: auto; scrollbar-width: none; }

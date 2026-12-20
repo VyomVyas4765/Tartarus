@@ -5,26 +5,13 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const D = window.TARTARUS_DATA;
 
-/* ---------- bit-plane sprite sheet (32 planes packed in assets/planes.png) ---------- */
-const PLANE_URLS = {};
-const loadPlanes = (() => {
-  const sheet = new Image();
-  sheet.onload = () => {
-    const cv = document.createElement('canvas');
-    cv.width = 256; cv.height = 256;
-    const ctx = cv.getContext('2d');
-    ['r', 'g', 'b', 'a'].forEach((ch, row) => {
-      for (let b = 0; b < 8; b++) {
-        ctx.drawImage(sheet, (7 - b) * 256, row * 256, 256, 256, 0, 0, 256, 256);
-        PLANE_URLS[ch + b] = cv.toDataURL('image/png');
-      }
-    });
-    document.documentElement.style.setProperty('--plane-r2', `url(${PLANE_URLS.r2})`);
-    $$('img[data-plane]').forEach(img => { img.src = PLANE_URLS[img.dataset.plane]; });
-    $$('[data-plane-mask]').forEach(el => el.style.setProperty('--src', `url(${PLANE_URLS[el.dataset.planeMask]})`));
-  };
-  sheet.src = 'assets/planes.png';
-})();
+/* ---------- bit planes: one sprite sheet (assets/planes.png), sliced by CSS ----------
+   The sheet is 8 columns (bit 7 to 0) by 4 rows (R, G, B, A) of 256 px tiles. An element only needs its
+   column (--pc) and row (--pr); the CSS points background-position or mask-position at that tile.
+   No canvas and no data URLs; the planes written in the HTML need no script to be drawn. */
+const planeVars = (c, b) => `--pc:${7 - b};--pr:${'rgba'.indexOf(c)}`;
+const setPlane = (el, c, b) => { el.style.setProperty('--pc', 7 - b); el.style.setProperty('--pr', 'rgba'.indexOf(c)); };
+const planeTile = (c, b, label) => `<span class="pimg" style="${planeVars(c, b)}"${label ? ` role="img" aria-label="${label}"` : ' aria-hidden="true"'}></span>`;
 
 /* ---------- theme ---------- */
 const root = document.documentElement;
@@ -86,8 +73,7 @@ if (screen === 'upload' && stage) {
     const t = i / 7, el = document.createElement('div');
     el.className = 'plane' + (i === 0 ? ' flag' : '');
     el.style.setProperty('--i', i);
-    el.dataset.planeMask = `r${i}`;
-    if (PLANE_URLS[`r${i}`]) el.style.setProperty('--src', `url(${PLANE_URLS[`r${i}`]})`);
+    setPlane(el, 'r', i);
     // night: deep crimson at R7, pale rose at the flag plane. day: sumi ink at R7, crimson at the flag plane.
     el.style.setProperty('--c1', i === 0 ? '#ffffff' : mix('#ffc4ce', '#e3123d', t));
     el.style.setProperty('--c2', i === 0 ? '#ffd3da' : mix('#ff6c84', '#5c0619', t));
@@ -155,8 +141,8 @@ if (pgrid) {
   const pick = (c, b) => {
     ch = c; bit = b;
     const pv = $('#pv-img');
-    pv.dataset.plane = c + b;
-    if (PLANE_URLS[c + b]) pv.src = PLANE_URLS[c + b];
+    setPlane(pv, c, b);
+    pv.setAttribute('aria-label', `Selected bit plane, ${c.toUpperCase()}${b}`);
     $('#pv-name').textContent = c.toUpperCase() + b;
     $('#pv-bit').value = b; $('#pv-bitv').textContent = b;
     $$('#pv-ch button').forEach(x => x.setAttribute('aria-pressed', String(x.textContent.toLowerCase() === c)));
@@ -166,7 +152,7 @@ if (pgrid) {
   let h = '<span class="lab ch"></span>' + [7, 6, 5, 4, 3, 2, 1, 0].map((b, k) => `<span class="lab${k < 4 ? ' hide-sm' : ''}">${b}</span>`).join('');
   for (const c of 'rgba') {
     h += `<span class="lab ch">${c.toUpperCase()}</span>`;
-    for (let b = 7; b >= 0; b--) h += `<button class="ptile${b > 3 ? ' hide-sm' : ''}" data-p="${c}${b}" aria-label="${c.toUpperCase()} plane ${b}"><img data-plane="${c}${b}" alt="">${c + b === 'r0' ? '<span class="mark"></span>' : ''}</button>`;
+    for (let b = 7; b >= 0; b--) h += `<button class="ptile${b > 3 ? ' hide-sm' : ''}" data-p="${c}${b}" aria-label="${c.toUpperCase()} plane ${b}">${planeTile(c, b)}${c + b === 'r0' ? '<span class="mark"></span>' : ''}</button>`;
   }
   pgrid.innerHTML = h;
   pgrid.addEventListener('click', e => { const t = e.target.closest('.ptile'); if (t) pick(t.dataset.p[0], Number(t.dataset.p[1])); });
@@ -197,7 +183,7 @@ if (hexBox && D) {
 
 /* ---------- wiki: real planes strip ---------- */
 const strip = $('#strip');
-if (strip) strip.innerHTML = [7, 6, 5, 4, 3, 2, 1, 0].map(b => `<div class="${b === 0 ? 'hit' : ''}"><img data-plane="r${b}" alt="Red plane ${b}">R${b}</div>`).join('');
+if (strip) strip.innerHTML = [7, 6, 5, 4, 3, 2, 1, 0].map(b => `<div class="${b === 0 ? 'hit' : ''}">${planeTile('r', b, `Red plane ${b}`)}R${b}</div>`).join('');
 
 /* ---------- states ---------- */
 const state = q.get('state');

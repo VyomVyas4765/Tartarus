@@ -36,7 +36,7 @@ The upload screen's hero is the red channel of a real sample image, split into i
 - a flag written as text in red bit plane 0
 - a ZIP glued on after the image's `IEND`
 
-Every number the screens show was read from that file: the hex rows, the offsets `0x6F803` and `0x6F80F`, the SHA-256, all 32 bit-plane tiles packed in `assets/planes.png` (sliced at runtime), and the 139 trailing bytes. Tool output follows what `file`, `exiftool`, `pngcheck`, `binwalk` and `strings` print for it.
+Every number the screens show was read from that file: the hex rows, the offsets `0x6F803` and `0x6F80F`, the SHA-256, all 32 bit-plane tiles packed in `assets/planes.png` (each tile picked out with CSS `background-position` / `mask-position`), and the 139 trailing bytes. Tool output follows what `file`, `exiftool`, `pngcheck`, `binwalk` and `strings` print for it.
 
 ## Open it
 

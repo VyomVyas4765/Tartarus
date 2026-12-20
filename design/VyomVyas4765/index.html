@@ -171,7 +171,7 @@
         <p class="src">In <code>flag.txt</code>, inside a ZIP that starts at <code>0x6F80F</code>, after the PNG's end. Found by <code>binwalk</code> and <code>strings</code>.</p>
       </div>
       <div class="lead">
-        <img data-plane="r0" alt="Red bit plane 0, which shows a line of text">
+        <span class="pcrop lead-img" role="img" aria-label="Red bit plane 0, which shows a line of text"><span class="pimg" style="--pc:7;--pr:0"></span></span>
         <div><b>Plane R0 holds text</b><span>Tartarus can't read pictures of text, so check it with your own eyes.</span><a href="?screen=results&amp;tab=planes">Open bit planes <svg class="icon sm"><use href="#i-arrow"/></svg></a></div>
       </div>
     </div>
@@ -203,7 +203,7 @@
             <article class="tool is-found">
               <div class="tool-head"><div class="tool-name"><b>Bit planes</b><code>32 planes</code></div><span class="stamp found"><svg class="icon"><use href="#i-check"/></svg>Found</span></div>
               <p><strong>Plane R0 looks nothing like the planes around it.</strong> Its pixels form a line of text instead of noise.</p>
-              <img class="thumb-plane" data-plane="r0" alt="Red plane 0">
+              <span class="pcrop thumb-plane" role="img" aria-label="Red plane 0"><span class="pimg" style="--pc:7;--pr:0"></span></span>
               <div class="tool-foot"><a class="btn btn-ghost sm" href="?screen=results&amp;tab=planes"><svg class="icon sm"><use href="#i-layers"/></svg>Open all planes</a><span class="time">4.6 s</span></div>
             </article>
             <article class="tool">
@@ -252,7 +252,7 @@
           <div class="pgrid" id="pgrid"></div>
           <div class="pviewer">
             <h3>Plane <code id="pv-name">R0</code><span class="stamp found" style="margin-left:auto">Text</span></h3>
-            <img id="pv-img" data-plane="r0" alt="Selected bit plane">
+            <span class="pimg" id="pv-img" style="--pc:7;--pr:0" role="img" aria-label="Selected bit plane, R0"></span>
             <div class="row2"><div class="seg" id="pv-ch"><button aria-pressed="true">R</button><button>G</button><button>B</button><button>A</button></div><span class="muted mono" style="font-size:13px">bit</span><input type="range" min="0" max="7" value="0" id="pv-bit" aria-label="Bit"><code id="pv-bitv">0</code></div>
             <div class="row2"><button class="btn btn-outline sm" type="button"><svg class="icon sm"><use href="#i-download"/></svg>Plane PNG</button><button class="btn btn-ghost sm" type="button">Invert</button><span class="note" style="margin-left:auto"><kbd>←</kbd> <kbd>→</kbd> bit</span></div>
             <p class="note">Each pixel is white where that bit is 1. Plane 7 shows the picture, plane 0 is usually noise, so text there means someone wrote it on purpose.</p>
@@ -308,10 +308,10 @@
       <div class="hist-tools"><div class="input"><svg class="icon sm"><use href="#i-search"/></svg><input placeholder="Filter by file name or flag" aria-label="Filter history"></div><button class="btn btn-ghost sm" type="button"><svg class="icon sm"><use href="#i-trash"/></svg><span class="lbl">Clear history</span></button></div>
       <div class="hist">
         <div class="hrow"><img src="assets/challenge.png" alt=""><div><b>challenge.png</b><span class="sub">12 min ago · <code>tar_8f92c1</code></span></div><div class="find"><span class="stamp found">1 flag</span>6 tools found something</div><span class="exp num">23 h 41 min left</span><a class="btn btn-outline sm" href="?screen=results">Open</a></div>
-        <div class="hrow"><img data-plane="g7" alt=""><div><b>harbour-at-night.jpg</b><span class="sub">1 h ago · <code>tar_51e0aa</code></span></div><div class="find"><span class="stamp error">Wrong passphrase</span>steghide could not extract</div><span class="exp num">22 h 58 min left</span><a class="btn btn-outline sm" href="?screen=results">Open</a></div>
-        <div class="hrow"><img data-plane="b6" alt=""><div><b>qr-maybe.bmp</b><span class="sub">3 h ago · <code>tar_0c77d2</code></span></div><div class="find"><span class="stamp nothing">Nothing</span>All 8 tools came back clean</div><span class="exp num">20 h 12 min left</span><a class="btn btn-outline sm" href="?screen=results">Open</a></div>
-        <div class="hrow"><img data-plane="r5" alt=""><div><b>noise.gif</b><span class="sub">5 h ago · <code>tar_9b2f41</code></span></div><div class="find"><span class="stamp timeout">2 timeouts</span>zsteg and binwalk ran out of time</div><span class="exp num">18 h 03 min left</span><a class="btn btn-outline sm" href="?screen=results">Open</a></div>
-        <div class="hrow expired"><img data-plane="a6" alt=""><div><b>first-try.png</b><span class="sub">Yesterday · <code>tar_77ad03</code></span></div><div class="find"><span class="stamp skipped">Deleted</span>Results are removed after 24 hours</div><span class="exp">Expired</span><a class="btn btn-ghost sm" href="?screen=upload">Upload again</a></div>
+        <div class="hrow"><span class="pimg" style="--pc:0;--pr:1" aria-hidden="true"></span><div><b>harbour-at-night.jpg</b><span class="sub">1 h ago · <code>tar_51e0aa</code></span></div><div class="find"><span class="stamp error">Wrong passphrase</span>steghide could not extract</div><span class="exp num">22 h 58 min left</span><a class="btn btn-outline sm" href="?screen=results">Open</a></div>
+        <div class="hrow"><span class="pimg" style="--pc:1;--pr:2" aria-hidden="true"></span><div><b>qr-maybe.bmp</b><span class="sub">3 h ago · <code>tar_0c77d2</code></span></div><div class="find"><span class="stamp nothing">Nothing</span>All 8 tools came back clean</div><span class="exp num">20 h 12 min left</span><a class="btn btn-outline sm" href="?screen=results">Open</a></div>
+        <div class="hrow"><span class="pimg" style="--pc:2;--pr:0" aria-hidden="true"></span><div><b>noise.gif</b><span class="sub">5 h ago · <code>tar_9b2f41</code></span></div><div class="find"><span class="stamp timeout">2 timeouts</span>zsteg and binwalk ran out of time</div><span class="exp num">18 h 03 min left</span><a class="btn btn-outline sm" href="?screen=results">Open</a></div>
+        <div class="hrow expired"><span class="pimg" style="--pc:1;--pr:3" aria-hidden="true"></span><div><b>first-try.png</b><span class="sub">Yesterday · <code>tar_77ad03</code></span></div><div class="find"><span class="stamp skipped">Deleted</span>Results are removed after 24 hours</div><span class="exp">Expired</span><a class="btn btn-ghost sm" href="?screen=upload">Upload again</a></div>
       </div>
       <p class="hist-note"><svg class="icon sm"><use href="#i-info"/></svg>Closing the browser's site data clears this list. The server deletes the images and results on its own after 24 hours.</p>
     </div>
