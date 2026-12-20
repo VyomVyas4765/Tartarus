@@ -60,7 +60,8 @@ menuBtn.addEventListener('click', () => setMenu(menu.hidden));
 addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { setMenu(false); menuBtn.focus(); } });
 matchMedia('(min-width: 861px)').addEventListener('change', e => { if (e.matches) setMenu(false); });
 $('#mm-theme').addEventListener('click', () => setTheme(theme === 'night' ? 'day' : 'night'));
-if (q.get('menu') === 'open') setMenu(true);   // ?menu=open shows the expanded state for review and export
+// ?menu=open shows the expanded state for review and export; only on phone widths, where the menu exists
+if (q.get('menu') === 'open' && matchMedia('(max-width: 860px)').matches) setMenu(true);
 
 /* ---------- passphrase: show / hide ---------- */
 const pw = $('#pw'), pwBtn = $('#pw-toggle');
