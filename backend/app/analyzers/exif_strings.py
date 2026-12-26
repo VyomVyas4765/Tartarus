@@ -35,6 +35,7 @@ _HEX_RE = re.compile(r"[0-9A-Fa-f]{32,}")
 # Every standard JPEG holds a 32 character run (CDEFGHIJSTUVWXYZcdefghijstuvwxyz)
 # in its Huffman tables, so shorter runs would be reported for normal photos.
 _BASE64_RE = re.compile(r"[A-Za-z0-9+/]{40,}={0,2}")
+_MIME_RE = re.compile(r"[\w.+-]+/[\w.+-]+")
 
 SUSPICIOUS_FIELDS = frozenset(
     {"comment", "usercomment", "xpcomment", "imagedescription", "artist"}
@@ -66,7 +67,7 @@ def load_flag_regex() -> re.Pattern[str]:
     pattern = FlagSettings().flag_regex.strip() or DEFAULT_FLAG_REGEX
     try:
         return re.compile(pattern)
-    except re.error:
+    except (re.error, OverflowError, RecursionError):
         logger.warning("FLAG_REGEX is not a valid pattern, using the default")
         return re.compile(DEFAULT_FLAG_REGEX)
 
@@ -161,6 +162,11 @@ def _tool_problem(tool: str, proc: RunResult) -> tuple[AnalyzerStatus, str] | No
     return None
 
 
+def _error_text(proc: RunResult, path: Path) -> str:
+    """Return the tool's own error message without the server's folder names."""
+    return _clip(proc.stderr.replace(str(path), path.name))
+
+
 def _flag_summary(flag: dict[str, Any], where: str) -> str:
     text = _clip(flag["value"], 150)
     if flag["confidence"] == "high":
@@ -205,10 +211,15 @@ class FileTypeAnalyzer(_ToolAnalyzer):
         if problem:
             status, reason = problem
             return AnalyzerResult(
-                status=status, summary=reason, output=_clip(proc.stderr)
+                status=status, summary=reason, output=_error_text(proc, path)
             )
 
-        mime = _clip(proc.stdout.strip(), MAX_NAME_CHARS) or "unknown"
+        # For an unreadable file, file prints an error here and still exits with 0.
+        mime = _clip(proc.stdout.strip(), MAX_NAME_CHARS)
+        if not _MIME_RE.fullmatch(mime):
+            return AnalyzerResult(
+                status="error", summary="file could not read the upload"
+            )
         matches = normalize_mime(mime) == ctx.normalized_mime
         summary = f"File type: {mime}"
         if not matches:
@@ -272,7 +283,7 @@ class ExifToolAnalyzer(_ToolAnalyzer):
         except (ValueError, LookupError, AttributeError, TypeError):
             status, reason = problem or ("error", "exiftool returned unreadable output")
             return AnalyzerResult(
-                status=status, summary=reason, output=_clip(proc.stderr)
+                status=status, summary=reason, output=_error_text(proc, path)
             )
 
         highlights = Highlights()
@@ -298,10 +309,12 @@ class ExifToolAnalyzer(_ToolAnalyzer):
             meta["warning"] = problem[1]
 
         flag = highlights.best_flag()
+        has_fields = highlights.counts["field"] > 0
         status: AnalyzerStatus = "found"
-        if flag:
+        # A weak match must not hide a suspicious field in the summary.
+        if flag and (flag["confidence"] == "high" or not has_fields):
             summary = _flag_summary(flag, flag["source"])
-        elif highlights.counts["field"]:
+        elif has_fields:
             names = [i["source"] for i in highlights.items() if i["kind"] == "field"]
             summary = f"Suspicious metadata: {', '.join(names[:4])}"
             if highlights.counts["field"] > 4:
@@ -357,6 +370,9 @@ class StringsAnalyzer(_ToolAnalyzer):
             out_dir.mkdir(parents=True, exist_ok=True)
             with (out_dir / "strings.txt").open("w", encoding="utf-8") as full_list:
                 full_list.write(utf16.stdout)
+                # A timeout can cut the last line short.
+                if utf16.stdout and not utf16.stdout.endswith("\n"):
+                    full_list.write("\n")
                 full_list.write(ascii_text.stdout)
             files.append(f"{self.name}/strings.txt")
 

@@ -157,9 +157,11 @@ def test_tool_timeout_and_failure_are_reported(
     _fake_tool(monkeypatch, late, late)
     assert analyzer.run(ctx).status == "timeout"
 
-    broken = _ran(returncode=1, stderr="bad file")
+    broken = _ran(returncode=1, stderr=f"bad file: {ctx.file_path.resolve()}")
     _fake_tool(monkeypatch, broken, broken)
-    assert analyzer.run(ctx).status == "error"
+    result = analyzer.run(ctx)
+    assert result.status == "error"
+    assert tmp_path.name not in result.model_dump_json()
 
 
 def test_tools_get_the_commands_from_the_issue_and_an_absolute_path(
@@ -259,7 +261,7 @@ def test_flag_pattern_is_configurable(monkeypatch: pytest.MonkeyPatch) -> None:
     found.scan("KEY-2026 and CTF{ignored}", "test")
     assert [h["value"] for h in found.items()] == ["KEY-2026"]
 
-    for unusable in ("CTF{(", "  "):
+    for unusable in ("CTF{(", "  ", "a{99999999999999}", "(" * 5000):
         monkeypatch.setenv("FLAG_REGEX", unusable)
         assert load_flag_regex().pattern == DEFAULT_FLAG_REGEX
 
@@ -275,6 +277,12 @@ def test_file_type_mismatch_is_pointed_out(
     assert result.status == "nothing"
     assert result.summary == "File type: application/zip (uploaded as image/png)"
     assert result.meta == {"mime": "application/zip", "matches_upload": False}
+
+    # An unreadable file gives this text with exit code 0.
+    _fake_tool(monkeypatch, _ran("cannot open `/app/uploads/x' (No such file)\n"))
+    result = FileTypeAnalyzer().run(_ctx(tmp_path, tmp_path / "a.png"))
+    assert result.status == "error"
+    assert "/app/uploads" not in result.model_dump_json()
 
 
 @needs("file")
@@ -342,6 +350,10 @@ def test_suspicious_field_counts_unless_it_is_blank(
     assert found.meta["highlights"] == [
         {"kind": "field", "value": "someone", "source": "EXIF:Artist"}
     ]
+
+    # A random-looking match elsewhere must not hide the field in the summary.
+    _fake_tool(monkeypatch, _metadata({"EXIF:Artist": "someone", "EXIF:X": "ww{wws}"}))
+    assert ExifToolAnalyzer().run(ctx).summary == "Suspicious metadata: EXIF:Artist"
 
     # Many phones write an empty UserComment into every photo.
     _fake_tool(monkeypatch, _metadata({"EXIF:UserComment": "   "}))
@@ -473,11 +485,15 @@ def test_very_long_line_is_shortened_but_searched(
 def test_partial_strings_output_still_reports_a_flag(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    late = _ran("CTF{before_the_timeout}\n", returncode=-15, timed_out=True)
-    _fake_tool(monkeypatch, _ran(), late)
-    result = StringsAnalyzer().run(_ctx(tmp_path, _png(tmp_path / "a.png")))
+    cut_short = _ran("wide te", returncode=-15, timed_out=True)
+    _fake_tool(monkeypatch, cut_short, _ran("CTF{after_the_timeout}\n"))
+    ctx = _ctx(tmp_path, _png(tmp_path / "a.png"))
+    result = StringsAnalyzer().run(ctx)
     assert result.status == "found"
     assert result.meta["warning"] == "strings timed out"
+    # The cut line stays separate, so line numbers match the saved file.
+    saved = (ctx.result_dir / result.files[0]).read_text(encoding="utf-8")
+    assert saved.splitlines() == ["wide te", "CTF{after_the_timeout}"]
 
 
 def test_no_readable_text_is_nothing(
