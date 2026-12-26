@@ -11,7 +11,7 @@ import logging
 import re
 from abc import abstractmethod
 from collections import Counter
-from io import StringIO
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
@@ -32,9 +32,13 @@ logger = logging.getLogger(__name__)
 DEFAULT_FLAG_REGEX = r"[A-Za-z0-9_]{2,10}\{[^}]{3,100}\}"
 _URL_RE = re.compile(r"\b(?:https?|ftp)://[^\s\"'<>]+", re.IGNORECASE)
 _HEX_RE = re.compile(r"[0-9A-Fa-f]{32,}")
+# The same, but not as part of a longer word: the hash in "img/<hash>/a".
+_HEX_WORD_RE = re.compile(r"(?<![A-Za-z0-9])[0-9A-Fa-f]{32,}(?![A-Za-z0-9])")
+# Hex digits are also base64 characters, so one pattern finds both kinds.
+_BLOB_RE = re.compile(r"([A-Za-z0-9+/]{32,})={0,2}")
 # Every standard JPEG holds a 32 character run (CDEFGHIJSTUVWXYZcdefghijstuvwxyz)
-# in its Huffman tables, so shorter runs would be reported for normal photos.
-_BASE64_RE = re.compile(r"[A-Za-z0-9+/]{40,}={0,2}")
+# in its Huffman tables, so shorter base64 would be reported for normal photos.
+MIN_BASE64_CHARS = 40
 _MIME_RE = re.compile(r"[\w.+-]+/[\w.+-]+")
 
 SUSPICIOUS_FIELDS = frozenset(
@@ -91,6 +95,28 @@ def _looks_deliberate(flag: str) -> bool:
     return len(prefix) >= 3 and symbols * 4 <= len(inside)
 
 
+def _find_blobs(text: str) -> Iterator[tuple[str, int, int]]:
+    """Yield the kind, start and end of each long hex or base64 run in the text.
+
+    A run made only of hex digits is hex, unless it ends in correct base64 padding.
+    Any other character means the whole run is base64, even if part looks like hex.
+    """
+    for run in _BLOB_RE.finditer(text):
+        start, end = run.span(1)
+        if _HEX_RE.fullmatch(text, start, end):
+            if run.end() > end and (run.end() - start) % 4 == 0:
+                yield "base64", start, run.end()
+            else:
+                yield "hex", start, end
+            continue
+        hex_re = _HEX_RE
+        if end - start >= MIN_BASE64_CHARS:
+            yield "base64", start, run.end()
+            hex_re = _HEX_WORD_RE
+        for match in hex_re.finditer(text, start, end):
+            yield "hex", match.start(), match.end()
+
+
 class Highlights:
     """Collects interesting text, storing a limited number and counting the rest."""
 
@@ -126,20 +152,21 @@ class Highlights:
                 group = "likely flag" if _looks_deliberate(flag) else "weak flag"
                 self.add(group, flag, source, line)
 
-        rest = text
         if "://" in text:
             for match in _URL_RE.finditer(text):
                 self.add("url", match.group(), source, line)
-            rest = _URL_RE.sub(" ", rest)
 
-        # Text already reported as a flag, URL or hex is not reported again.
-        if len(rest) >= 32:
-            rest = self._flag_re.sub(" ", rest)
-            for match in _HEX_RE.finditer(rest):
-                self.add("hex", match.group(), source, line)
-            rest = _HEX_RE.sub(" ", rest)
-            for match in _BASE64_RE.finditer(rest):
-                self.add("base64", match.group(), source, line)
+        # A blob inside a flag or URL was already reported with it. Both searches run
+        # through the text in order, so nothing is copied or kept for this check.
+        searches = [self._flag_re.finditer(text), _URL_RE.finditer(text)]
+        nearest: list[re.Match[str] | None] = []
+        for kind, start, end in _find_blobs(text):
+            nearest = nearest or [next(search, None) for search in searches]
+            for index, search in enumerate(searches):
+                while (match := nearest[index]) and match.end() < end:
+                    nearest[index] = next(search, None)
+            if not any(match and match.start() <= start for match in nearest):
+                self.add(kind, text[start:end], source, line)
 
     def items(self) -> list[dict[str, Any]]:
         return [item for group in _GROUPS for item in self._groups[group].values()]
@@ -330,6 +357,16 @@ class ExifToolAnalyzer(_ToolAnalyzer):
         return AnalyzerResult(status=status, summary=summary, output=output, meta=meta)
 
 
+def _lines(text: str) -> Iterator[str]:
+    """Yield one line at a time, unlike splitlines(), which copies all of them."""
+    start = 0
+    while start < len(text):
+        end = text.find("\n", start)
+        end = len(text) if end == -1 else end
+        yield text[start:end]
+        start = end + 1
+
+
 @register_analyzer
 class StringsAnalyzer(_ToolAnalyzer):
     """Lists readable ASCII and UTF-16 text and searches all of it for flags."""
@@ -342,42 +379,30 @@ class StringsAnalyzer(_ToolAnalyzer):
         # The text can't be longer than the file (plus one final line break), so
         # with this limit the saved list is always complete.
         limit = path.stat().st_size + 1
-        # UTF-16 text is rare, so it goes first instead of after the 200 line cut.
-        utf16 = run_tool(
-            ["strings", "-e", "l", str(path)], timeout=10.0, max_output_bytes=limit
-        )
-        ascii_text = run_tool(
-            ["strings", "-n", "6", str(path)], timeout=10.0, max_output_bytes=limit
-        )
-
+        saved = ctx.result_dir / self.name / "strings.txt"
         highlights = Highlights()
-        counts = {"utf16": 0, "ascii": 0}
+        counts: Counter[str] = Counter()
         preview: list[str] = []
-        total = 0
-        for source, proc in (("utf16", utf16), ("ascii", ascii_text)):
-            # StringIO reads one line at a time instead of copying every line.
-            for line in StringIO(proc.stdout):
-                total += 1
+        problem: tuple[AnalyzerStatus, str] | None = None
+
+        # UTF-16 text is rare, so it goes first instead of after the 200 line cut.
+        for source, options in (("utf16", ["-e", "l"]), ("ascii", ["-n", "6"])):
+            proc = run_tool(
+                ["strings", *options, str(path)], timeout=10.0, max_output_bytes=limit
+            )
+            problem = problem or _tool_problem("strings", proc)
+            if proc.stdout:
+                self._save(proc.stdout, saved, append=counts.total() > 0)
+            for text in _lines(proc.stdout):
                 counts[source] += 1
-                text = line.rstrip("\r\n")
-                highlights.scan(text, source, total)
-                if total <= MAX_OUTPUT_LINES:
+                highlights.scan(text, source, counts.total())
+                if len(preview) < MAX_OUTPUT_LINES:
                     preview.append(_clip(text))
+            # Free this output before the next run, so only one is held at a time.
+            del proc
 
-        files: list[str] = []
-        if total:
-            out_dir = ctx.result_dir / self.name
-            out_dir.mkdir(parents=True, exist_ok=True)
-            with (out_dir / "strings.txt").open("w", encoding="utf-8") as full_list:
-                full_list.write(utf16.stdout)
-                # A timeout can cut the last line short.
-                if utf16.stdout and not utf16.stdout.endswith("\n"):
-                    full_list.write("\n")
-                full_list.write(ascii_text.stdout)
-            files.append(f"{self.name}/strings.txt")
-
-        problem = _tool_problem("strings", utf16)
-        problem = problem or _tool_problem("strings", ascii_text)
+        total = counts.total()
+        files = [f"{self.name}/{saved.name}"] if total else []
         flag = highlights.best_flag()
         status: AnalyzerStatus = "found"
         if flag:
@@ -404,3 +429,12 @@ class StringsAnalyzer(_ToolAnalyzer):
             files=files,
             meta=meta,
         )
+
+    @staticmethod
+    def _save(text: str, target: Path, append: bool) -> None:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with target.open("a" if append else "w", encoding="utf-8") as full_list:
+            full_list.write(text)
+            # A timeout can cut the last line short.
+            if not text.endswith("\n"):
+                full_list.write("\n")

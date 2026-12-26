@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import shutil
 import struct
+import tracemalloc
 import zlib
 from pathlib import Path
 
@@ -239,6 +240,29 @@ def test_urls_and_long_blobs_are_highlighted_once() -> None:
         ("hex", hex_text[:20]),
         ("base64", base64_text[:20]),
     ]
+
+
+@pytest.mark.parametrize(
+    ("text", "kind"),
+    [
+        ("A" * 32 + "aGVsbG8gd29ybGQh", "base64"),
+        ("aGVsbG8gd29ybGQh" + "A" * 32, "base64"),
+        ("aGVsbG8g" + "0" * 40 + "d29ybGQh", "base64"),
+        ("deadbeef" * 5 + "AA==", "base64"),
+        ("deadbeef" * 5, "hex"),
+    ],
+)
+def test_base64_with_long_hex_runs_is_kept_whole(text: str, kind: str) -> None:
+    found = Highlights()
+    found.scan(f"data: {text} end", "test")
+    assert [(h["kind"], h["value"]) for h in found.items()] == [(kind, text)]
+
+
+def test_hash_in_a_long_path_is_still_reported() -> None:
+    digest = "0123456789abcdef" * 2
+    found = Highlights()
+    found.scan(f"static/images/{digest}/preview", "test")
+    assert digest in [h["value"] for h in found.items() if h["kind"] == "hex"]
 
 
 def test_jpeg_huffman_table_text_is_not_base64() -> None:
@@ -494,6 +518,28 @@ def test_partial_strings_output_still_reports_a_flag(
     # The cut line stays separate, so line numbers match the saved file.
     saved = (ctx.result_dir / result.files[0]).read_text(encoding="utf-8")
     assert saved.splitlines() == ["wide te", "CTF{after_the_timeout}"]
+
+
+def test_strings_holds_one_output_at_a_time(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    size = 2 * 1024 * 1024
+
+    def fake(argv: list[str], **_kwargs: object) -> RunResult:
+        return _ran(("no flag " * 128 + "\n") * (size // 1025))
+
+    monkeypatch.setattr(exif_strings, "run_tool", fake)
+    ctx = _ctx(tmp_path, _png(tmp_path / "a.png"))
+    tracemalloc.start()
+    try:
+        result = StringsAnalyzer().run(ctx)
+        peak = tracemalloc.get_traced_memory()[1]
+    finally:
+        tracemalloc.stop()
+    # One output, plus one encoded copy while it is written to the file.
+    assert peak < 2.5 * size
+    saved = (ctx.result_dir / result.files[0]).read_text(encoding="utf-8")
+    assert len(saved.splitlines()) == result.meta["total_lines"] == 2 * (size // 1025)
 
 
 def test_no_readable_text_is_nothing(
