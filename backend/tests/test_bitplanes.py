@@ -742,3 +742,285 @@ def test_concurrent_recovery_skips_active_stage_and_serializes_runs(
     assert max_active == 1
     assert len(list((ctx.result_dir / "bitplanes").glob("*.png"))) == 37
     assert list(ctx.result_dir.glob(".bitplanes-stage-*")) == []
+
+
+def test_streaming_and_in_memory_match_reference_across_strips_and_odd_width(
+    tmp_path: Path,
+) -> None:
+    from app.analyzers.bitplanes import REMAP_SEEDS, _build_remap_tables
+
+    # Odd width (not a multiple of 8) and height spanning multiple strips (> _STRIP_ROWS).
+    width, height = 37, 600
+    rng = np.random.default_rng(2026)
+    rgba = rng.integers(0, 256, size=(height, width, 4), dtype=np.uint8)
+
+    rgba_path = tmp_path / "multistrip_rgba.png"
+    Image.fromarray(rgba, mode="RGBA").save(rgba_path, compress_level=1)
+
+    with Image.open(rgba_path) as img:
+        decomp = decompose(img)
+
+    ctx = _make_ctx(rgba_path, tmp_path / "rgba_run")
+    res = BitPlanesAnalyzer().run(ctx)
+    assert res.status == "nothing"
+    assert len(res.files) == 37
+
+    # Verify all 32 bit planes against direct bit shifts.
+    for ch_idx, ch_name in enumerate(("r", "g", "b", "a")):
+        ch = rgba[:, :, ch_idx]
+        for bit in range(8):
+            expected = (((ch >> bit) & 1) * 255).astype(np.uint8)
+            mem_arr = np.asarray(decomp.planes[f"{ch_name}_bit_{bit}"].convert("L"))
+            np.testing.assert_array_equal(mem_arr, expected)
+            with Image.open(ctx.result_dir / "bitplanes" / f"{ch_name}_bit_{bit}.png") as im:
+                np.testing.assert_array_equal(np.asarray(im.convert("L")), expected)
+
+    # Verify rgb_lsb.
+    expected_lsb = ((rgba[:, :, :3] & 1) * np.uint8(255)).astype(np.uint8)
+    np.testing.assert_array_equal(np.asarray(decomp.rgb_lsb), expected_lsb)
+    with Image.open(ctx.result_dir / "bitplanes" / "rgb_lsb.png") as lsb_im:
+        np.testing.assert_array_equal(np.asarray(lsb_im), expected_lsb)
+
+    # Verify all 4 remaps against the reference bijective formula.
+    for idx, seed in enumerate(REMAP_SEEDS):
+        tables = _build_remap_tables(seed, idx)
+        p0, p1, p2 = tables.channel_perm
+        l0, l1, l2 = tables.luts
+        o0 = l0[rgba[:, :, p0]]
+        o1 = l1[rgba[:, :, p1] ^ tables.mix01[o0]]
+        o2 = l2[rgba[:, :, p2] ^ tables.mix02[o0] ^ tables.mix12[o1]]
+        expected_remap = np.stack((o0, o1, o2), axis=-1)
+
+        np.testing.assert_array_equal(np.asarray(decomp.remaps[f"remap_{idx}"]), expected_remap)
+        with Image.open(ctx.result_dir / "bitplanes" / f"remap_{idx}.png") as rm_im:
+            np.testing.assert_array_equal(np.asarray(rm_im), expected_remap)
+
+    # Also verify strip-based RGB (no alpha) normalization preserves all channels and alpha=255.
+    rgb_path = tmp_path / "multistrip_rgb.png"
+    Image.fromarray(rgba[:, :, :3], mode="RGB").save(rgb_path, compress_level=1)
+    with Image.open(rgb_path) as rgb_img:
+        norm_rgba, src_mode, _ = normalize_to_rgba(rgb_img)
+    assert src_mode == "RGB"
+    np.testing.assert_array_equal(norm_rgba[:, :, :3], rgba[:, :, :3])
+    assert int(norm_rgba[:, :, 3].min()) == 255
+
+
+def test_worker_scratch_reuses_buffers_across_strips_and_views() -> None:
+    from app.analyzers.bitplanes import _WorkerScratch
+
+    scratch = _WorkerScratch(width=53, max_strip_h=64)
+
+    w_full = scratch.plane_work(64)
+    w_tail = scratch.plane_work(19)
+    assert np.shares_memory(w_full, w_tail)
+    assert w_tail.shape == (19, 53)
+
+    s0_a, s1_a = scratch.remap_pair(64)
+    s0_b, s1_b = scratch.remap_pair(19)
+    assert np.shares_memory(s0_a, w_full)
+    assert np.shares_memory(s0_a, s0_b)
+    assert np.shares_memory(s1_a, s1_b)
+
+    bf_a = scratch.bit_filtered(64)
+    bf_b = scratch.bit_filtered(19)
+    assert np.shares_memory(bf_a, bf_b)
+    assert bf_a.shape == (64, (53 + 7) // 8 + 1)
+    assert int(bf_a[:, 0].max()) == 0
+
+    rf_a, rv_a = scratch.rgb_filtered(64)
+    rf_b, rv_b = scratch.rgb_filtered(19)
+    assert np.shares_memory(rf_a, rf_b)
+    assert np.shares_memory(rf_a, rv_a)
+    assert np.shares_memory(rf_b, rv_b)
+    assert rv_a.shape == (64, 53, 3)
+    assert int(rf_a[:, 0].max()) == 0
+
+    # Writing through the 3D view lands directly in filtered[:, 1:] with filter byte intact.
+    rv_b[0, 0] = (11, 22, 33)
+    assert int(rf_b[0, 0]) == 0
+    assert list(rf_b[0, 1:4]) == [11, 22, 33]
+
+
+def test_streaming_png_multi_idat_chunks_and_exact_byte_count(tmp_path: Path) -> None:
+    from app.analyzers.bitplanes import (
+        _IDAT_CHUNK_LIMIT,
+        _build_remap_tables,
+        _stream_remap_png,
+    )
+
+    # Incompressible random 300x300 RGB produces > 200 KiB of IDAT -> multiple 64 KiB chunks.
+    rng = np.random.default_rng(99)
+    rgba = rng.integers(0, 256, size=(300, 300, 4), dtype=np.uint8)
+    tables = _build_remap_tables(101, 0)
+    out_path = tmp_path / "multi_idat.png"
+
+    bytes_written = _stream_remap_png(rgba, tables, out_path, compress_level=1)
+    raw = out_path.read_bytes()
+    assert bytes_written == len(raw)
+    assert raw[:8] == b"\x89PNG\r\n\x1a\n"
+
+    # Parse all PNG chunks and verify IDAT size cap and CRC-32 checksums.
+    pos = 8
+    idat_sizes: list[int] = []
+    chunk_types: list[bytes] = []
+    while pos < len(raw):
+        length = struct.unpack(">I", raw[pos : pos + 4])[0]
+        ctype = raw[pos + 4 : pos + 8]
+        data = raw[pos + 8 : pos + 8 + length]
+        expected_crc = struct.unpack(">I", raw[pos + 8 + length : pos + 12 + length])[0]
+        actual_crc = zlib.crc32(data, zlib.crc32(ctype)) & 0xFFFFFFFF
+        assert actual_crc == expected_crc
+        chunk_types.append(ctype)
+        if ctype == b"IDAT":
+            idat_sizes.append(length)
+        pos += 12 + length
+
+    assert chunk_types[0] == b"IHDR"
+    assert chunk_types[-1] == b"IEND"
+    assert len(idat_sizes) >= 2
+    assert all(sz <= _IDAT_CHUNK_LIMIT for sz in idat_sizes)
+
+    with Image.open(out_path) as decoded:
+        assert decoded.size == (300, 300)
+        assert decoded.mode == "RGB"
+        assert np.asarray(decoded).shape == (300, 300, 3)
+
+
+
+# --- 16-bit grayscale: the 8 low bit planes (#161) ---------------------------------
+
+
+def _gray16_png(path: Path, values: np.ndarray) -> None:
+    """Write a real 16-bit grayscale PNG from a uint16 array."""
+    height, width = values.shape
+    rows = [struct.pack(f">{width}H", *map(int, values[y])) for y in range(height)]
+    path.write_bytes(_build_raw_png(width, height, 16, 0, rows))
+
+
+def _plane(result_dir: Path, name: str, subdir: str = "") -> np.ndarray:
+    with Image.open(result_dir / "bitplanes" / subdir / f"{name}.png") as im:
+        return (np.asarray(im.convert("L")) > 0).astype(np.uint8)
+
+
+def test_16bit_low_planes_match_every_bit_of_the_original(tmp_path: Path) -> None:
+    rng = np.random.default_rng(161)
+    values = rng.integers(0, 65536, size=(37, 53), dtype=np.uint16)  # odd sizes on purpose
+    path = tmp_path / "gray16.png"
+    _gray16_png(path, values)
+
+    ctx = _make_ctx(path, tmp_path)
+    result = run_analyzer(get_default_registry().get("bitplanes"), ctx)
+    assert result.status == "nothing"
+
+    for bit in range(8):
+        # low byte: bit N of the 16-bit value
+        assert np.array_equal(
+            _plane(ctx.result_dir, f"gray_low_bit_{bit}"), (values >> bit) & 1
+        )
+        # upper byte analysis is unchanged: r_bit_N is bit N+8 of the value
+        assert np.array_equal(
+            _plane(ctx.result_dir, f"r_bit_{bit}"), (values >> (bit + 8)) & 1
+        )
+    assert result.meta["low_bit_planes"] == [f"gray_low_bit_{b}" for b in range(8)]
+
+
+def test_16bit_low_planes_are_not_tripled_per_rgb_channel(tmp_path: Path) -> None:
+    values = np.arange(64, dtype=np.uint16).reshape(8, 8) * 1021
+    path = tmp_path / "gray16.png"
+    _gray16_png(path, values)
+
+    ctx = _make_ctx(path, tmp_path)
+    result = run_analyzer(get_default_registry().get("bitplanes"), ctx)
+
+    # 37 standard views + exactly 8 low planes (not 24), and no per-channel low files.
+    assert len(result.meta["full_res_files"]) == 45
+    names = {p.name for p in (ctx.result_dir / "bitplanes").glob("*.png")}
+    assert {f"gray_low_bit_{b}.png" for b in range(8)} <= names
+    assert not any(n.startswith(("r_low", "g_low", "b_low")) for n in names)
+    assert "Low byte of the 16-bit value" in result.output
+
+
+def test_8bit_images_are_unaffected_by_the_low_plane_feature(tmp_path: Path) -> None:
+    arr = np.random.default_rng(8).integers(0, 256, size=(16, 16, 3), dtype=np.uint8)
+    path = tmp_path / "rgb8.png"
+    Image.fromarray(arr, mode="RGB").save(path)
+    gray = tmp_path / "gray8.png"
+    Image.fromarray(arr[:, :, 0], mode="L").save(gray)
+
+    for img in (path, gray):
+        ctx = _make_ctx(img, tmp_path / img.stem)
+        result = run_analyzer(get_default_registry().get("bitplanes"), ctx)
+        assert len(result.meta["full_res_files"]) == 37
+        assert result.meta["low_bit_planes"] == []
+        assert result.meta["sixteen_bit"] is None
+        assert not list((ctx.result_dir / "bitplanes").glob("gray_low_*"))
+        assert result.summary.startswith("Generated 37 bit-plane PNGs")
+
+
+def test_16bit_low_planes_get_full_res_and_preview_files(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("app.analyzers.bitplanes.PREVIEW_DIMENSION_THRESHOLD", 40)
+    monkeypatch.setattr("app.analyzers.bitplanes.PREVIEW_MAX_SIDE", 16)
+    values = np.random.default_rng(3).integers(0, 65536, size=(30, 60), dtype=np.uint16)
+    path = tmp_path / "wide16.png"
+    _gray16_png(path, values)
+
+    ctx = _make_ctx(path, tmp_path)
+    result = BitPlanesAnalyzer().run(ctx)  # in-process so the monkeypatch applies
+
+    assert len(result.meta["full_res_files"]) == 45
+    assert len(result.meta["preview_files"]) == 45
+    assert len(result.files) == 90
+    full = _plane(ctx.result_dir, "gray_low_bit_3")
+    assert full.shape == (30, 60)
+    small = _plane(ctx.result_dir, "gray_low_bit_3", "previews")
+    assert small.shape == (8, 16)
+    # the preview is a nearest-neighbour sample of the full plane
+    pw, ph = 16, 8
+    ys = np.linspace(0, 29, ph, dtype=np.intp)
+    xs = np.linspace(0, 59, pw, dtype=np.intp)
+    assert np.array_equal(small, full[ys[:, None], xs])
+    for rel in result.files:
+        assert (ctx.result_dir / rel).is_file()
+
+
+def test_decompose_in_memory_returns_low_planes_for_16bit_only() -> None:
+    values = np.random.default_rng(5).integers(0, 65536, size=(9, 11), dtype=np.uint16)
+    im16 = Image.fromarray(values.astype(np.uint16))  # mode I;16
+    out = decompose(im16)
+    assert set(out.low_planes) == {f"gray_low_bit_{b}" for b in range(8)}
+    for bit in range(8):
+        got = (np.asarray(out.low_planes[f"gray_low_bit_{bit}"].convert("L")) > 0)
+        assert np.array_equal(got, ((values >> bit) & 1).astype(bool))
+
+    assert decompose(Image.new("RGB", (4, 4), (1, 2, 3))).low_planes == {}
+
+
+def test_16bit_low_plane_extraction_memory_stays_small() -> None:
+    """Memory benchmark: the low byte of a 16-bit image is kept at 1 byte per pixel."""
+    height, width = 2000, 2000  # 4 MP: 8 MB as uint16
+    image = Image.fromarray(
+        np.random.default_rng(1).integers(0, 65536, (height, width), dtype=np.uint16)
+    )
+    image.load()
+    from app.analyzers.bitplanes import extract_low_byte
+
+    pixels = height * width
+    tracemalloc.start()
+    try:
+        low = extract_low_byte(image)
+        retained, peak = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+
+    assert low is not None and low.dtype == np.uint8 and low.shape == (height, width)
+    # What stays in memory is the result: 1 byte per pixel.
+    assert retained <= pixels * 1.1
+    # The peak is Pillow decoding the 16-bit samples (np.asarray of an I;16 image, ~4 bytes
+    # per pixel, the same cost normalize_to_rgba already pays); our own work adds one strip.
+    assert peak <= pixels * 4.5, f"peak {peak / 1e6:.1f} MB for a 4 MP image"
+    print(
+        f"low-byte extraction: kept {retained / 1e6:.1f} MB, peak {peak / 1e6:.1f} MB "
+        f"for {pixels / 1e6:.0f} MP"
+    )

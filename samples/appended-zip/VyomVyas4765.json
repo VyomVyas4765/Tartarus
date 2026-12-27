@@ -1,0 +1,6 @@
+{
+  "technique": "appended-zip",
+  "tool": "unzip",
+  "password": null,
+  "flag": "TARTARUS{no_pedigree}"
+}
